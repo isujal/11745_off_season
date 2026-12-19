@@ -80,9 +80,9 @@ public class RobotContainer {
         // Reset the field-centric heading on left bumper press.
         joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
 
-        joystick.rightTrigger().whileTrue(new InstantCommand(() -> elevator.setElevatorVoltage()));
+        joystick.rightTrigger().whileTrue(new InstantCommand(() -> elevator.setElevatorVoltage(2)));
         joystick.rightTrigger().whileFalse(new InstantCommand(() -> elevator.stopElevator()));
-        joystick.leftTrigger().whileTrue(new InstantCommand(() -> elevator.setElevatorVoltage()));
+        joystick.leftTrigger().whileTrue(new InstantCommand(() -> elevator.setElevatorVoltage(-2)));
         joystick.leftTrigger().whileFalse(new InstantCommand(() -> elevator.stopElevator()));
 
         drivetrain.registerTelemetry(logger::telemeterize);
