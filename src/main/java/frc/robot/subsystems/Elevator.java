@@ -22,6 +22,9 @@ public class Elevator extends SubsystemBase {
 
     private final MotionMagicDutyCycle mmRequest = new MotionMagicDutyCycle(0);
     private final VelocityVoltage vvRequest = new VelocityVoltage(0).withSlot(0).withEnableFOC(true);
+    public static final double MIN_DEG = 0.0;
+    public static final double MAX_DEG = 30.0;
+    private double elevTargetPos = 0.0;
 
     public Elevator() {
 
@@ -38,17 +41,25 @@ public class Elevator extends SubsystemBase {
         eleCfg.Slot0.kA = 0.0;
         eleCfg.Slot0.kG = 0.1;
 
-        // eleCfg.Slot0.[]\
 
         eleCfg.MotionMagic.withMotionMagicAcceleration(250)
                 .withMotionMagicCruiseVelocity(300)
                 .withMotionMagicJerk(0);
         elevator.getConfigurator().apply(eleCfg, 0.050);
         elevator_follower.setControl(new Follower(elevator.getDeviceID(), MotorAlignmentValue.Opposed));
-
-        // elevator_follower.getConfigurator().apply(eleCfg, 0.050);
+        elevator_follower.getConfigurator().apply(eleCfg, 0.050);
 
     }
+
+    public void setElevatorPosition(double pos) {
+        elevTargetPos = MathUtil.clamp(pos, MIN_DEG, MAX_DEG);
+        elevator.setControl(mmRequest.withPosition(elevTargetPos));
+    }
+
+    public void nudgeElevator(double deltaPos) {
+        setElevatorPosition(elevTargetPos + deltaPos);
+    }
+
 
     public void setElevatorVoltage(double value) {
         elevator.setVoltage(value);
