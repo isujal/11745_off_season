@@ -6,6 +6,7 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.*;
 
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
@@ -36,6 +37,8 @@ public class RobotContainer {
     private final Telemetry logger = new Telemetry(MaxSpeed);
 
     private final CommandXboxController joystick = new CommandXboxController(0);
+    /* Second controller (port 1), used only for elevator SysId */
+    private final CommandXboxController sysIdController = new CommandXboxController(1);
 
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
     
@@ -92,6 +95,15 @@ public class RobotContainer {
 
         joystick.a().onTrue(new InstantCommand(() -> elevator.setElevatorPosition(25)));
         joystick.b().onTrue(new InstantCommand(() -> elevator.setElevatorPosition(3)));
+
+        // Elevator SysId on controller port 1. Hold the button to run a test; each test
+        // also stops by itself near the end of travel. Run each test exactly once per log.
+        sysIdController.a().whileTrue(elevator.sysIdQuasistatic(Direction.kForward)); // up, slow ramp
+        sysIdController.b().whileTrue(elevator.sysIdQuasistatic(Direction.kReverse)); // down, slow ramp
+        sysIdController.x().whileTrue(elevator.sysIdDynamic(Direction.kForward));     // up, step
+        sysIdController.y().whileTrue(elevator.sysIdDynamic(Direction.kReverse));     // down, step
+        sysIdController.back().onTrue(Commands.runOnce(SignalLogger::start).ignoringDisable(true));
+        sysIdController.start().onTrue(Commands.runOnce(SignalLogger::stop).ignoringDisable(true));
 
         
 
