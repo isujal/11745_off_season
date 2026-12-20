@@ -38,7 +38,7 @@ public class RobotContainer {
 
     private final CommandXboxController joystick = new CommandXboxController(0);
     /* Second controller (port 1), used only for elevator SysId */
-    private final CommandXboxController sysIdController = new CommandXboxController(1);
+    private final CommandXboxController operator = new CommandXboxController(1);
 
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
     
@@ -76,7 +76,6 @@ public class RobotContainer {
         // Run SysId routines when holding back/start and X/Y.
         // Note that each routine should be run exactly once in a single log.
 
-
         joystick.back().and(joystick.y()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
         joystick.back().and(joystick.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
         joystick.start().and(joystick.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
@@ -96,14 +95,8 @@ public class RobotContainer {
         joystick.a().onTrue(new InstantCommand(() -> elevator.setElevatorPosition(25)));
         joystick.b().onTrue(new InstantCommand(() -> elevator.setElevatorPosition(3)));
 
-        // Elevator SysId on controller port 1. Hold the button to run a test; each test
-        // also stops by itself near the end of travel. Run each test exactly once per log.
-        sysIdController.a().whileTrue(elevator.sysIdQuasistatic(Direction.kForward)); // up, slow ramp
-        sysIdController.b().whileTrue(elevator.sysIdQuasistatic(Direction.kReverse)); // down, slow ramp
-        sysIdController.x().whileTrue(elevator.sysIdDynamic(Direction.kForward));     // up, step
-        sysIdController.y().whileTrue(elevator.sysIdDynamic(Direction.kReverse));     // down, step
-        sysIdController.back().onTrue(Commands.runOnce(SignalLogger::start).ignoringDisable(true));
-        sysIdController.start().onTrue(Commands.runOnce(SignalLogger::stop).ignoringDisable(true));
+        operator.back().onTrue(Commands.runOnce(SignalLogger::start).ignoringDisable(true));
+        operator.start().onTrue(Commands.runOnce(SignalLogger::stop).ignoringDisable(true));
 
         
 
