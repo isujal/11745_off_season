@@ -1,120 +1,107 @@
 package frc.robot.subsystems;
 
-import static edu.wpi.first.units.Units.Second;
-import static edu.wpi.first.units.Units.Seconds;
-import static edu.wpi.first.units.Units.Volts;
-
-import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
-import com.ctre.phoenix6.SignalLogger;
+import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
-import com.ctre.phoenix6.controls.MotionMagicDutyCycle;
-import com.ctre.phoenix6.controls.VelocityVoltage;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 public class Elevator extends SubsystemBase {
 
-    private final TalonFX elevator = new TalonFX(21, "canivore");
-    private final TalonFX elevator_follower = new TalonFX(20, "canivore");
+    /* ===================== TUNING CONSTANTS (all in motor rotations) ===================== */
+    // Feedforward
+    private static final double kG = 0.30;  
+    private static final double kS = 0.10;  
+    private static final double kV = 0.10;  
+    private static final double kA = 0.00; 
+    // Feedback
+    private static final double kP = 1.0;  
+    private static final double kI = 0.0;   
+    private static final double kD = 0.0;   
+    // Motion Magic profile
+    private static final double CRUISE_VELOCITY = 40;  
+    private static final double ACCELERATION = 80;   
+    private static final double JERK = 800;          
+    // Safety
+    private static final double STATOR_CURRENT_LIMIT = 60;
+    private static final double SUPPLY_CURRENT_LIMIT = 40; 
+    /* ===================================================================================== */
 
-    private final MotionMagicDutyCycle mmRequest = new MotionMagicDutyCycle(0);
-    private final VelocityVoltage vvRequest = new VelocityVoltage(0).withSlot(0).withEnableFOC(true);
-    public static final double MIN_DEG = 0.0;
-    public static final double MAX_DEG = 30.0;
+    public static final double MIN_DEG = 0.0;  
+    public static final double MAX_DEG = 30.0; 
+    private static final double AT_TARGET_TOLERANCE = 0.5; 
+
+    private static final CANBus kCANBus = new CANBus("canivore");
+    private final TalonFX elevator = new TalonFX(21, kCANBus);
+    private final TalonFX elevator_follower = new TalonFX(20, kCANBus);
+
+    private final MotionMagicVoltage mmRequest = new MotionMagicVoltage(0).withSlot(0).withEnableFOC(false);
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(false);
+
     private double elevTargetPos = 0.0;
 
-    /* ---------------- SysId characterization ---------------- */
-
-    /* A test stops automatically once the elevator is this many rotations from MIN_DEG or MAX_DEG */
-    private static final double SYSID_SAFETY_MARGIN = 3.0;
-
-    /* Raw voltage request used only by SysId (FOC, same as the final closed-loop control) */
-    private final VoltageOut sysIdRequest = new VoltageOut(0).withEnableFOC(true);
-
-    private final SysIdRoutine sysIdRoutine = new SysIdRoutine(
-        new SysIdRoutine.Config(
-            Volts.of(1).per(Second), // Quasistatic ramp rate: 1 V/s
-            Volts.of(3),             // Dynamic step voltage: small, because the travel is short
-            Seconds.of(5),           // Timeout per test
-            // Log the test state with SignalLogger (hoot file) so SysId can split the tests
-            state -> SignalLogger.writeString("SysIdElevator_State", state.toString())
-        ),
-        new SysIdRoutine.Mechanism(
-            // The follower follows the leader, so commanding the leader drives both motors
-            volts -> elevator.setControl(sysIdRequest.withOutput(volts)),
-            null, // Position, velocity and voltage are already recorded in the hoot log
-            this
-        )
-    );
-
     public Elevator() {
-
+        
         TalonFXConfiguration eleCfg = new TalonFXConfiguration();
         eleCfg.MotorOutput.NeutralMode = NeutralModeValue.Brake;
         eleCfg.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-        eleCfg.MotorOutput.PeakForwardDutyCycle = 1;
-        eleCfg.MotorOutput.PeakReverseDutyCycle = -1;
-        eleCfg.Slot0.kP = 0.1;
-        eleCfg.Slot0.kI = 0.0;
-        eleCfg.Slot0.kD = 0;
-        eleCfg.Slot0.kS = 0.0;
-        eleCfg.Slot0.kV = 0.0;
-        eleCfg.Slot0.kA = 0.0;
-        eleCfg.Slot0.kG = 0.1;
 
+        eleCfg.Slot0.GravityType = GravityTypeValue.Elevator_Static;
+        eleCfg.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
+        eleCfg.Slot0.kG = kG;
+        eleCfg.Slot0.kS = kS;
+        eleCfg.Slot0.kV = kV;
+        eleCfg.Slot0.kA = kA;
+        eleCfg.Slot0.kP = kP;
+        eleCfg.Slot0.kI = kI;
+        eleCfg.Slot0.kD = kD;
 
-        eleCfg.MotionMagic.withMotionMagicAcceleration(250)
-                .withMotionMagicCruiseVelocity(300)
-                .withMotionMagicJerk(0);
-        elevator.getConfigurator().apply(eleCfg, 0.050);
+        eleCfg.MotionMagic.MotionMagicCruiseVelocity = CRUISE_VELOCITY;
+        eleCfg.MotionMagic.MotionMagicAcceleration = ACCELERATION;
+        eleCfg.MotionMagic.MotionMagicJerk = JERK;
+
+        eleCfg.CurrentLimits.StatorCurrentLimit = STATOR_CURRENT_LIMIT;
+        eleCfg.CurrentLimits.StatorCurrentLimitEnable = true;
+        eleCfg.CurrentLimits.SupplyCurrentLimit = SUPPLY_CURRENT_LIMIT;
+        eleCfg.CurrentLimits.SupplyCurrentLimitEnable = true;
+
+        // Software limits: the motor refuses to drive past these positions
+        eleCfg.SoftwareLimitSwitch.ForwardSoftLimitThreshold = MAX_DEG;
+        eleCfg.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
+        eleCfg.SoftwareLimitSwitch.ReverseSoftLimitThreshold = MIN_DEG;
+        eleCfg.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
+
+        applyConfig(elevator, eleCfg);
+
+        TalonFXConfiguration followerCfg = new TalonFXConfiguration();
+        followerCfg.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+        followerCfg.CurrentLimits = eleCfg.CurrentLimits;
+        applyConfig(elevator_follower, followerCfg);
+
         elevator_follower.setControl(new Follower(elevator.getDeviceID(), MotorAlignmentValue.Opposed));
-        elevator_follower.getConfigurator().apply(eleCfg, 0.050);
-
-        /* Log the signals SysId needs at a high rate for clean characterization data */
-        BaseStatusSignal.setUpdateFrequencyForAll(250,
-            elevator.getPosition(),
-            elevator.getVelocity(),
-            elevator.getMotorVoltage());
     }
 
-    /* True once the elevator is close enough to the end of travel in the test's direction */
-    private boolean isAtSysIdLimit(SysIdRoutine.Direction direction) {
-        double pos = getElevatorDeg();
-        return direction == SysIdRoutine.Direction.kForward
-            ? pos >= MAX_DEG - SYSID_SAFETY_MARGIN
-            : pos <= MIN_DEG + SYSID_SAFETY_MARGIN;
-    }
-
-    /**
-     * Quasistatic SysId test (slow voltage ramp). Hold the button to run; it also
-     * stops by itself near the end of travel. Forward = up, reverse = down.
-     */
-    public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
-        return sysIdRoutine.quasistatic(direction)
-            .beforeStarting(SignalLogger::start)
-            .until(() -> isAtSysIdLimit(direction));
-    }
-
-    /**
-     * Dynamic SysId test (voltage step). Hold the button to run; it also
-     * stops by itself near the end of travel. Forward = up, reverse = down.
-     */
-    public Command sysIdDynamic(SysIdRoutine.Direction direction) {
-        return sysIdRoutine.dynamic(direction)
-            .beforeStarting(SignalLogger::start)
-            .until(() -> isAtSysIdLimit(direction));
+    /* Apply a config, retrying a few times so a busy CAN bus at boot doesn't skip it */
+    private static void applyConfig(TalonFX motor, TalonFXConfiguration cfg) {
+        StatusCode status = StatusCode.StatusCodeNotInitialized;
+        for (int i = 0; i < 5; i++) {
+            status = motor.getConfigurator().apply(cfg, 0.1);
+            if (status.isOK()) break;
+        }
+        if (!status.isOK()) {
+            System.out.println("Elevator config failed on ID " + motor.getDeviceID() + ": " + status);
+        }
     }
 
     public void setElevatorPosition(double pos) {
@@ -126,13 +113,21 @@ public class Elevator extends SubsystemBase {
         setElevatorPosition(elevTargetPos + deltaPos);
     }
 
-
-    public void setElevatorVoltage(double value) {
-        elevator.setVoltage(value);
+    public void setElevatorVoltage(double volts) {
+        elevator.setControl(voltageRequest.withOutput(volts));
     }
 
     public void stopElevator() {
-        elevator.setVoltage(0);
+        setElevatorPosition(getElevatorDeg());
+    }
+
+    public void zeroElevator() {
+        elevator.setPosition(0);
+        elevTargetPos = 0;
+    }
+
+    public boolean isAtTarget() {
+        return Math.abs(getElevatorDeg() - elevTargetPos) < AT_TARGET_TOLERANCE;
     }
 
     public double getElevatorDeg() {
@@ -141,7 +136,14 @@ public class Elevator extends SubsystemBase {
 
     @Override
     public void periodic() {
-        SmartDashboard.putNumber("Elevator/ElevatorDeg", getElevatorDeg());
-        SmartDashboard.putNumber("Elevator/ElevatorCurrent", elevator.getStatorCurrent().getValueAsDouble());
+        SmartDashboard.putNumber("Elevator/Position", getElevatorDeg());
+        SmartDashboard.putNumber("Elevator/Target", elevTargetPos);
+        SmartDashboard.putNumber("Elevator/ProfileReference", elevator.getClosedLoopReference().getValueAsDouble());
+        SmartDashboard.putNumber("Elevator/ProfileError", elevator.getClosedLoopError().getValueAsDouble());
+        SmartDashboard.putNumber("Elevator/Velocity", elevator.getVelocity().getValueAsDouble());
+        SmartDashboard.putNumber("Elevator/MotorVoltage", elevator.getMotorVoltage().getValueAsDouble());
+        SmartDashboard.putNumber("Elevator/LeaderCurrent", elevator.getStatorCurrent().getValueAsDouble());
+        SmartDashboard.putNumber("Elevator/FollowerCurrent", elevator_follower.getStatorCurrent().getValueAsDouble());
+        SmartDashboard.putBoolean("Elevator/AtTarget", isAtTarget());
     }
 }
