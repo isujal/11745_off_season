@@ -95,7 +95,7 @@ public class RobotContainer {
         joystick.a().onTrue(new InstantCommand(() -> elevator.setElevatorPosition(25)));
         joystick.b().onTrue(new InstantCommand(() -> elevator.setElevatorPosition(3)));
 
-        operator.back().onTrue(Commands.runOnce(SignalLogger::start).ignoringDisable(true));
+        operator.back().onTrue(Commands.runOnce(elevator::zeroElevator, elevator).ignoringDisable(true));
         operator.start().onTrue(Commands.runOnce(SignalLogger::stop).ignoringDisable(true));
 
         
