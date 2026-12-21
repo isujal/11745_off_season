@@ -10,8 +10,13 @@ import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
+import java.util.function.DoubleFunction;
+import java.util.function.Supplier;
+
 import choreo.auto.AutoChooser;
 import choreo.auto.AutoFactory;
+import choreo.auto.AutoRoutine;
+import choreo.auto.AutoTrajectory;
 
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -49,39 +54,13 @@ public class RobotContainer {
     
     private final Elevator elevator = new Elevator();
 
-    /* Choreo path following */
-    private final AutoFactory autoFactory;
-    private final AutoCommands autoCommands;
-    private final AutoRoutines autoRoutines;
+    /* Choreo: connects Choreo paths to the drivetrain, and the dashboard auto picker */
+    private final AutoFactory autoFactory = drivetrain.createAutoFactory();
     private final AutoChooser autoChooser = new AutoChooser();
 
     public RobotContainer() {
-        autoFactory = drivetrain.createAutoFactory();
-        autoCommands = new AutoCommands(elevator);
-        autoRoutines = new AutoRoutines(autoFactory, autoCommands);
-
-        /*
-         * Optional: GLOBAL event marker bindings (closest thing to PathPlanner's
-         * NamedCommands.registerCommand). A bind applies to EVERY trajectory that
-         * has a marker with that name, in every routine. Do not also use
-         * atTime("same name") in a routine, or the command runs twice.
-         * The routines in AutoRoutines use atTime(...) instead, so these stay off.
-         *
-         * autoFactory.bind("Marker", autoCommands.elevatorUp());
-         * autoFactory.bind("Marker2", autoCommands.elevatorInit());
-         */
-
-        /* Autos shown in the "Auto Chooser" on the dashboard ("Nothing" is the default) */
-        autoChooser.addRoutine("1 - Lpath only", autoRoutines::lpathOnly);
-        autoChooser.addRoutine("2 - LPath_auto (Lpath + Lpath2)", autoRoutines::lpathAuto);
-        autoChooser.addRoutine("3 - LPath_auto with markers", autoRoutines::lpathAutoWithMarkers);
-        autoChooser.addRoutine("4 - LPath_auto with score sequence", autoRoutines::lpathAutoWithSequence);
-        SmartDashboard.putData("Auto Chooser", autoChooser);
-
         configureBindings();
-
-        // Warmup Choreo to avoid Java pauses
-        CommandScheduler.getInstance().schedule(autoFactory.warmupCmd());
+        configureAutos();
     }
 
     private void configureBindings() {
@@ -135,6 +114,119 @@ public class RobotContainer {
 
         drivetrain.registerTelemetry(logger::telemeterize);
 
+    }
+
+    /**
+     * Everything for autonomous: elevator actions, the autos, their event markers,
+     * and the Auto Chooser.
+     *
+     * Paths live in src/main/deploy/choreo. A path's name in code is its file name
+     * without ".traj" ("Lpath", "Lpath2"). A marker's name in code is the marker's
+     * name in Choreo ("Marker", "Marker2"), exact and case-sensitive. The command
+     * typed inside a marker in Choreo (elevator_up, elevator_init) is ignored by
+     * ChoreoLib; only PathPlanner reads it.
+     */
+    private void configureAutos() {
+        /* ------------------------------------------------------------------
+         * 1. Elevator actions used by the autos
+         *    Each one builds a NEW command every time it is called.
+         *    None of them may require the drivetrain (that would stop the path).
+         * ------------------------------------------------------------------ */
+        final double ELEVATOR_LOW = 3.0;   // motor rotations, same as driver B button
+        final double ELEVATOR_HIGH = 25.0; // motor rotations, same as driver A button
+
+        // Move the elevator and finish when it arrives (max 2 s, so the auto never gets stuck)
+        DoubleFunction<Command> elevatorTo = position ->
+            Commands.runOnce(() -> elevator.setElevatorPosition(position), elevator)
+                .andThen(Commands.waitUntil(elevator::isAtTarget))
+                .withTimeout(2.0);
+
+        // Start moving the elevator and finish immediately (for markers, while driving)
+        DoubleFunction<Command> elevatorStartMovingTo = position ->
+            Commands.runOnce(() -> elevator.setElevatorPosition(position), elevator);
+
+        // Score while standing still: up (wait until there), score, down (wait until there).
+        // The "score" step is a placeholder wait until a scoring mechanism exists.
+        Supplier<Command> scoreSequence = () -> Commands.sequence(
+            elevatorTo.apply(ELEVATOR_HIGH),
+            Commands.print("[Auto] score (placeholder)"),
+            Commands.waitSeconds(0.5),
+            elevatorTo.apply(ELEVATOR_LOW)
+        );
+
+        /*
+         * Optional: GLOBAL marker bindings (like PathPlanner named commands).
+         * A bind runs for EVERY path with a marker of that name, in every auto.
+         * Do not also use atTime("same name") below, or the command runs twice.
+         *
+         * autoFactory.bind("Marker", elevatorStartMovingTo.apply(ELEVATOR_HIGH));
+         * autoFactory.bind("Marker2", elevatorStartMovingTo.apply(ELEVATOR_LOW));
+         */
+
+        /* ------------------------------------------------------------------
+         * 2. The autos. Each addRoutine(...) is one entry in the Auto Chooser.
+         *    The code inside { } runs when that auto is selected.
+         * ------------------------------------------------------------------ */
+
+        // Auto 1: Lpath only (2 m straight). No elevator, no markers. Test this first.
+        autoChooser.addRoutine("1 - Lpath only", () -> {
+            AutoRoutine routine = autoFactory.newRoutine("Lpath only");
+            AutoTrajectory lpath = routine.trajectory("Lpath");
+
+            // When auto starts: set the robot's pose to the path start, then drive it
+            routine.active().onTrue(lpath.resetOdometry().andThen(lpath.cmd()));
+            return routine;
+        });
+
+        // Auto 2: Lpath, then Lpath2 (same as PathPlanner's LPath_auto). No elevator.
+        autoChooser.addRoutine("2 - LPath_auto (Lpath + Lpath2)", () -> {
+            AutoRoutine routine = autoFactory.newRoutine("LPath_auto");
+            AutoTrajectory lpath = routine.trajectory("Lpath");
+            AutoTrajectory lpath2 = routine.trajectory("Lpath2");
+
+            routine.active().onTrue(lpath.resetOdometry().andThen(lpath.cmd()));
+            lpath.done().onTrue(lpath2.cmd()); // when Lpath finishes, drive Lpath2
+            return routine;
+        });
+
+        // Auto 3: Lpath + Lpath2 with event markers: the elevator moves while driving.
+        autoChooser.addRoutine("3 - LPath_auto with markers", () -> {
+            AutoRoutine routine = autoFactory.newRoutine("LPath_auto with markers");
+            AutoTrajectory lpath = routine.trajectory("Lpath");
+            AutoTrajectory lpath2 = routine.trajectory("Lpath2");
+
+            routine.active().onTrue(lpath.resetOdometry().andThen(lpath.cmd()));
+            lpath.done().onTrue(lpath2.cmd());
+
+            // Marker name in Choreo  ->  what to do
+            lpath.atTime("Marker").onTrue(elevatorStartMovingTo.apply(ELEVATOR_HIGH));  // Lpath,  0.5 s
+            lpath2.atTime("Marker2").onTrue(elevatorStartMovingTo.apply(ELEVATOR_LOW)); // Lpath2, 0.5 s
+            return routine;
+        });
+
+        // Auto 4: a plain step-by-step sequence (like PathPlanner auto blocks):
+        // drive Lpath -> stop and score -> drive Lpath2 -> make sure the elevator is down.
+        autoChooser.addRoutine("4 - LPath_auto with score sequence", () -> {
+            AutoRoutine routine = autoFactory.newRoutine("LPath_auto with score sequence");
+            AutoTrajectory lpath = routine.trajectory("Lpath");
+            AutoTrajectory lpath2 = routine.trajectory("Lpath2");
+
+            routine.active().onTrue(Commands.sequence(
+                lpath.resetOdometry(),
+                lpath.cmd(),
+                scoreSequence.get(),
+                lpath2.cmd(),
+                elevatorTo.apply(ELEVATOR_LOW)
+            ));
+            return routine;
+        });
+
+        /* ------------------------------------------------------------------
+         * 3. Show the chooser on the dashboard ("Nothing" is the default),
+         *    and warm up Choreo so the first auto does not start late.
+         * ------------------------------------------------------------------ */
+        SmartDashboard.putData("Auto Chooser", autoChooser);
+        CommandScheduler.getInstance().schedule(autoFactory.warmupCmd());
     }
 
     public Command getAutonomousCommand() {
