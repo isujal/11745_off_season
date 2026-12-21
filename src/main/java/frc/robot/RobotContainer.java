@@ -98,9 +98,8 @@ public class RobotContainer {
         operator.back().onTrue(Commands.runOnce(elevator::zeroElevator, elevator).ignoringDisable(true));
         operator.start().onTrue(Commands.runOnce(SignalLogger::stop).ignoringDisable(true));
 
-        
-
         drivetrain.registerTelemetry(logger::telemeterize);
+
     }
 
     public Command getAutonomousCommand() {
