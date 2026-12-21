@@ -10,8 +10,13 @@ import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
+import choreo.auto.AutoChooser;
+import choreo.auto.AutoFactory;
+
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -44,9 +49,39 @@ public class RobotContainer {
     
     private final Elevator elevator = new Elevator();
 
+    /* Choreo path following */
+    private final AutoFactory autoFactory;
+    private final AutoCommands autoCommands;
+    private final AutoRoutines autoRoutines;
+    private final AutoChooser autoChooser = new AutoChooser();
 
     public RobotContainer() {
+        autoFactory = drivetrain.createAutoFactory();
+        autoCommands = new AutoCommands(elevator);
+        autoRoutines = new AutoRoutines(autoFactory, autoCommands);
+
+        /*
+         * Optional: GLOBAL event marker bindings (closest thing to PathPlanner's
+         * NamedCommands.registerCommand). A bind applies to EVERY trajectory that
+         * has a marker with that name, in every routine. Do not also use
+         * atTime("same name") in a routine, or the command runs twice.
+         * The routines in AutoRoutines use atTime(...) instead, so these stay off.
+         *
+         * autoFactory.bind("Marker", autoCommands.elevatorUp());
+         * autoFactory.bind("Marker2", autoCommands.elevatorInit());
+         */
+
+        /* Autos shown in the "Auto Chooser" on the dashboard ("Nothing" is the default) */
+        autoChooser.addRoutine("1 - Lpath only", autoRoutines::lpathOnly);
+        autoChooser.addRoutine("2 - LPath_auto (Lpath + Lpath2)", autoRoutines::lpathAuto);
+        autoChooser.addRoutine("3 - LPath_auto with markers", autoRoutines::lpathAutoWithMarkers);
+        autoChooser.addRoutine("4 - LPath_auto with score sequence", autoRoutines::lpathAutoWithSequence);
+        SmartDashboard.putData("Auto Chooser", autoChooser);
+
         configureBindings();
+
+        // Warmup Choreo to avoid Java pauses
+        CommandScheduler.getInstance().schedule(autoFactory.warmupCmd());
     }
 
     private void configureBindings() {
@@ -103,21 +138,7 @@ public class RobotContainer {
     }
 
     public Command getAutonomousCommand() {
-        // Simple drive forward auton
-        final var idle = new SwerveRequest.Idle();
-        return Commands.sequence(
-            // Reset our field centric heading to match the robot
-            // facing away from our alliance station wall (0 deg).
-            drivetrain.runOnce(() -> drivetrain.seedFieldCentric(Rotation2d.kZero)),
-            // Then slowly drive forward (away from us) for 5 seconds.
-            drivetrain.applyRequest(() ->
-                drive.withVelocityX(0.5)
-                    .withVelocityY(0)
-                    .withRotationalRate(0)
-            )
-            .withTimeout(5.0),
-            // Finally idle for the rest of auton
-            drivetrain.applyRequest(() -> idle)
-        );
+        /* Run the routine selected from the auto chooser */
+        return autoChooser.selectedCommand();
     }
 }
