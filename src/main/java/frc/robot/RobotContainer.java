@@ -221,6 +221,32 @@ public class RobotContainer {
             return routine;
         });
 
+        // Auto 5: TIME-based actions instead of markers.
+        //   Lpath is 1.67 s long, Lpath2 is 2.0 s long. A time past the end never fires.
+        autoChooser.addRoutine("5 - LPath_auto with timers", () -> {
+            AutoRoutine routine = autoFactory.newRoutine("LPath_auto with timers");
+            AutoTrajectory lpath = routine.trajectory("Lpath");
+            AutoTrajectory lpath2 = routine.trajectory("Lpath2");
+
+            // Wait 1 s after auto starts (robot stays still), then drive Lpath
+            routine.active().onTrue(Commands.sequence(
+                lpath.resetOdometry(),
+                Commands.waitSeconds(1.0),
+                lpath.cmd()
+            ));
+
+            // 1.0 s into Lpath: start raising the elevator (no marker needed)
+            lpath.atTime(1.0).onTrue(elevatorStartMovingTo.apply(ELEVATOR_HIGH));
+
+            // 1.5 s AFTER Lpath finishes (robot stopped at its end): drive Lpath2
+            lpath.doneDelayed(1.5).onTrue(lpath2.cmd());
+
+            // 0.5 s BEFORE Lpath2 ends: start lowering the elevator
+            lpath2.atTimeBeforeEnd(0.5).onTrue(elevatorStartMovingTo.apply(ELEVATOR_LOW));
+
+            return routine;
+        });
+
         /* ------------------------------------------------------------------
          * 3. Show the chooser on the dashboard ("Nothing" is the default),
          *    and warm up Choreo so the first auto does not start late.
