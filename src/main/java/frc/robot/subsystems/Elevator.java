@@ -31,8 +31,8 @@ public class Elevator extends SubsystemBase {
     private static final double kD = 0.0;   
     // Motion Magic profile
     private static final double CRUISE_VELOCITY = 80;  
-    private static final double ACCELERATION = 200;   
-    private static final double JERK = 2000;          
+    private static final double ACCELERATION = 180;   
+    private static final double JERK = 1800;          
     // Safety
     private static final double STATOR_CURRENT_LIMIT = 60;
     private static final double SUPPLY_CURRENT_LIMIT = 40; 
