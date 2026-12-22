@@ -10,8 +10,15 @@ import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
-import edu.wpi.first.math.geometry.Rotation2d;
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
+import com.pathplanner.lib.commands.FollowPathCommand;
+
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -44,9 +51,17 @@ public class RobotContainer {
     
     private final Elevator elevator = new Elevator();
 
+    /* Elevator heights used in auto, in motor rotations (same as driver A and B buttons) */
+    private static final double ELEVATOR_LOW = 3.0;
+    private static final double ELEVATOR_HIGH = 25.0;
+
+    /* Auto picker on the dashboard: lists every PathPlanner auto in deploy/pathplanner/autos */
+    private final SendableChooser<Command> autoChooser;
 
     public RobotContainer() {
         configureBindings();
+        registerNamedCommands(); // must come before the auto chooser is built
+        autoChooser = buildAutoChooser();
     }
 
     private void configureBindings() {
@@ -102,22 +117,38 @@ public class RobotContainer {
 
     }
 
+    /**
+     * Every command an auto can use, by name.
+     *  - In a Choreo marker: set the marker's command to "named" with this name.
+     *    It runs while the path keeps driving, and stops when the path ends.
+     *  - In a PathPlanner auto: add a Named Command block with this name.
+     *    The auto waits for it to finish before the next block.
+     * Names must match exactly (case-sensitive).
+     */
+    private void registerNamedCommands() {
+        // Used by markers in Lpath / Lpath2 (start the move, finish immediately)
+        NamedCommands.registerCommand("elevator_up",
+            new InstantCommand(() -> elevator.setElevatorPosition(ELEVATOR_HIGH), elevator));
+        NamedCommands.registerCommand("elevator_init",
+            new InstantCommand(() -> elevator.setElevatorPosition(ELEVATOR_LOW), elevator));
+    }
+
+    private SendableChooser<Command> buildAutoChooser() {
+        SendableChooser<Command> chooser;
+        if (AutoBuilder.isConfigured()) {
+            chooser = AutoBuilder.buildAutoChooser(); // default: no auto
+            CommandScheduler.getInstance().schedule(FollowPathCommand.warmupCommand());
+        } else {
+            DriverStation.reportError("No autos: PathPlanner is not configured (see the drivetrain error)", false);
+            chooser = new SendableChooser<>();
+            chooser.setDefaultOption("None", Commands.none());
+        }
+        SmartDashboard.putData("Auto Chooser", chooser);
+        return chooser;
+    }
+
     public Command getAutonomousCommand() {
-        // Simple drive forward auton
-        final var idle = new SwerveRequest.Idle();
-        return Commands.sequence(
-            // Reset our field centric heading to match the robot
-            // facing away from our alliance station wall (0 deg).
-            drivetrain.runOnce(() -> drivetrain.seedFieldCentric(Rotation2d.kZero)),
-            // Then slowly drive forward (away from us) for 5 seconds.
-            drivetrain.applyRequest(() ->
-                drive.withVelocityX(0.5)
-                    .withVelocityY(0)
-                    .withRotationalRate(0)
-            )
-            .withTimeout(5.0),
-            // Finally idle for the rest of auton
-            drivetrain.applyRequest(() -> idle)
-        );
+        /* Run the auto selected on the dashboard */
+        return autoChooser.getSelected();
     }
 }
