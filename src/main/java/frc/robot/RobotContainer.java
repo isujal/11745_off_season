@@ -15,7 +15,13 @@ import choreo.auto.AutoFactory;
 import choreo.auto.AutoRoutine;
 import choreo.auto.AutoTrajectory;
 
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
@@ -139,7 +145,14 @@ public class RobotContainer {
 
     private void configureAutos() {
 
+        // Every .traj file in deploy/choreo appears in the chooser as "Path: <name>",
+        // with no code. Its markers run on their own (registerMarkerCommands()).
+        addEveryPathAsAuto();
 
+        // Several paths in a row: one line. Markers in each path still run on their own.
+        autoChooser.addRoutine("Lpath + Lpath2", () -> pathAuto("Lpath + Lpath2", "Lpath", "Lpath2"));
+
+        // Custom auto with extra steps between the paths (waits, scoring...)
         autoChooser.addRoutine("LPath", () -> {
             AutoRoutine routine = autoFactory.newRoutine("LPath_auto");
             AutoTrajectory lpath = routine.trajectory("Lpath");
@@ -160,6 +173,39 @@ public class RobotContainer {
         
         SmartDashboard.putData("Auto Chooser", autoChooser);
         CommandScheduler.getInstance().schedule(autoFactory.warmupCmd());
+    }
+
+    /**
+     * Builds an auto that drives the given Choreo paths one after another,
+     * starting from the first path's start pose. Markers fire by themselves,
+     * because autoFactory.bind() applies to every path this factory loads.
+     */
+    private AutoRoutine pathAuto(String autoName, String... pathNames) {
+        AutoRoutine routine = autoFactory.newRoutine(autoName);
+        List<Command> steps = new ArrayList<>();
+        for (int i = 0; i < pathNames.length; i++) {
+            AutoTrajectory path = routine.trajectory(pathNames[i]);
+            if (i == 0) {
+                steps.add(path.resetOdometry()); // robot pose = start of the first path
+            }
+            steps.add(path.cmd());
+        }
+        routine.active().onTrue(Commands.sequence(steps.toArray(new Command[0])));
+        return routine;
+    }
+
+    /** Adds one chooser entry, "Path: <name>", for each .traj file in deploy/choreo. */
+    private void addEveryPathAsAuto() {
+        File[] files = new File(Filesystem.getDeployDirectory(), "choreo")
+            .listFiles((dir, fileName) -> fileName.endsWith(".traj"));
+        if (files == null) {
+            return; // no choreo folder deployed
+        }
+        Arrays.sort(files);
+        for (File file : files) {
+            String name = file.getName().replace(".traj", "");
+            autoChooser.addRoutine("Path: " + name, () -> pathAuto(name, name));
+        }
     }
 
     public Command getAutonomousCommand() {
