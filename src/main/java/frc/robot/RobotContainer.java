@@ -29,6 +29,7 @@ import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Arm;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Elevator;
+import frc.robot.tuning.ArmTuning;
 import frc.robot.tuning.ElevatorTuning;
 
 public class RobotContainer {
@@ -59,6 +60,9 @@ public class RobotContainer {
      */
     private static final boolean ELEVATOR_TUNING_MODE = true;
 
+    /* Arm tuning dashboard (Elastic tabs "Arm Tuning", "Arm Tests", "Arm Graphs"). False for competition. */
+    private static final boolean ARM_TUNING_MODE = true;
+
     /* Elevator heights used in auto, in motor rotations (same as driver A and B buttons) */
     private static final double ELEVATOR_LOW = 3.0;
     private static final double ELEVATOR_HIGH = 25.0;
@@ -70,6 +74,9 @@ public class RobotContainer {
         configureBindings();
         if (ELEVATOR_TUNING_MODE) {
             new ElevatorTuning(elevator);
+        }
+        if (ARM_TUNING_MODE) {
+            new ArmTuning(arm);
         }
         registerNamedCommands(); // must come before the auto chooser is built
         autoChooser = buildAutoChooser();

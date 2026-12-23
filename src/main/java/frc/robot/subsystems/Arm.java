@@ -7,14 +7,12 @@ import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.StaticBrake;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
-import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 
@@ -22,31 +20,53 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
+/**
+ * Arm on one TalonFX (ID 23) through a 47.25:1 reduction.
+ *
+ * UNITS: the TalonFX is configured with SensorToMechanismRatio = GEAR_RATIO, so everything inside
+ * the motor controller (gains, Motion Magic, soft limits) is in ARM rotations, not motor rotations.
+ * The public methods use DEGREES measured from the rest position (0 = resting on the hard stop).
+ *
+ *   kG, kS            volts
+ *   kV                volts per (arm rotation per second)      1 rot/s = 360 deg/s
+ *   kA                volts per (arm rotation per second^2)
+ *   kP                volts per arm rotation of error           1 deg of error = kP / 360 volts
+ *   kD                volts per (arm rotation per second) of error
+ *   CRUISE_VELOCITY   arm rotations per second                  1.0 = 360 deg/s
+ *   ACCELERATION      arm rotations per second^2
+ *   JERK              arm rotations per second^3
+ *
+ * GRAVITY: Arm_Cosine applies kG * cos(angle from horizontal). The controller needs to know where
+ * horizontal is: HORIZONTAL_DEG is the arm position (in degrees from rest, as shown on the dashboard)
+ * where the arm is level and gravity pulls it back toward rest. Measure it (tuning guide, Test 2).
+ */
 public class Arm extends SubsystemBase {
 
-    /* ===================== TUNING CONSTANTS (all in motor rotations) ===================== */
+    /* ===================== TUNING CONSTANTS (arm rotations, see units above) ===================== */
     // Feedforward
-    public static final double kG = 0.1; // 0.154 + 0.141 + 0.178
-    public static final double kS = 0.1;  //0.218 + 0.198 + 0.150
-    public static final double kV = 0.1;  
-    public static final double kA = 0.00; 
+    public static final double kG = 0.10;
+    public static final double kS = 0.10;
+    public static final double kV = 4.70;  // was 0.1 per motor rotation = 0.1 * 47.25 per arm rotation
+    public static final double kA = 0.00;
     // Feedback
-    public static final double kP = 0.1;  
-    public static final double kI = 0.0;   
-    public static final double kD = 0.0;   
-    // Motion Magic profile
-    public static final double CRUISE_VELOCITY = 350;  
-    public static final double ACCELERATION = 350;   
-    public static final double JERK = 0;          
+    public static final double kP = 20.0;  // 1 deg of error -> 20 / 360 = 0.056 V
+    public static final double kI = 0.0;
+    public static final double kD = 0.0;
+    // Motion Magic profile (safe starting values; tune them with the guide)
+    public static final double CRUISE_VELOCITY = 1.0; // arm rot/s (360 deg/s)
+    public static final double ACCELERATION = 2.0;    // arm rot/s^2
+    public static final double JERK = 20.0;           // arm rot/s^3 (0.1 s ramp)
     // Safety
     public static final double STATOR_CURRENT_LIMIT = 60;
-    public static final double SUPPLY_CURRENT_LIMIT = 40; 
-    /* ===================================================================================== */
+    public static final double SUPPLY_CURRENT_LIMIT = 40;
+    // Gravity reference: arm position (deg from rest) where the arm is horizontal. MEASURE THIS.
+    public static final double HORIZONTAL_DEG = 0.0;
+    /* ============================================================================================ */
 
-    public static final double MIN_DEG = 0.0;  
-    public static final double MAX_DEG = 209.0; 
-    public static final double gearRatio = 47.25;
-    public static final double AT_TARGET_TOLERANCE = 0.5; 
+    public static final double MIN_DEG = 0.0;
+    public static final double MAX_DEG = 209.0;
+    public static final double GEAR_RATIO = 47.25; // motor rotations per arm rotation
+    public static final double AT_TARGET_TOLERANCE = 0.5; // degrees
 
     private static final CANBus kCANBus = new CANBus("canivore");
     private final TalonFX arm = new TalonFX(23, kCANBus);
@@ -55,24 +75,21 @@ public class Arm extends SubsystemBase {
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(false);
     private final StaticBrake brakeRequest = new StaticBrake();
 
-    private double armTargetPos = 0.0;
+    private final BaseStatusSignal[] signals;
+
+    private double armTargetDeg = 0.0;
+    private double horizontalDeg = HORIZONTAL_DEG;
+    private double[] gains = {kG, kS, kV, kA, kP, kI, kD};
 
     public Arm() {
-        
         TalonFXConfiguration armCfg = new TalonFXConfiguration();
         armCfg.MotorOutput.NeutralMode = NeutralModeValue.Brake;
         armCfg.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
 
-        armCfg.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
-        armCfg.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
-        armCfg.Slot0.kG = kG;
-        armCfg.Slot0.kS = kS;
-        armCfg.Slot0.kV = kV;
-        armCfg.Slot0.kA = kA;
-        armCfg.Slot0.kP = kP;
-        armCfg.Slot0.kI = kI;
-        armCfg.Slot0.kD = kD;
-    
+        // Positions, velocities, gains and soft limits are in ARM rotations from here on
+        armCfg.Feedback.SensorToMechanismRatio = GEAR_RATIO;
+
+        armCfg.Slot0 = slot0(kG, kS, kV, kA, kP, kI, kD, horizontalDeg);
 
         armCfg.MotionMagic.MotionMagicCruiseVelocity = CRUISE_VELOCITY;
         armCfg.MotionMagic.MotionMagicAcceleration = ACCELERATION;
@@ -83,20 +100,44 @@ public class Arm extends SubsystemBase {
         armCfg.CurrentLimits.SupplyCurrentLimit = SUPPLY_CURRENT_LIMIT;
         armCfg.CurrentLimits.SupplyCurrentLimitEnable = true;
 
-        // Software limits: the motor refuses to drive past these positions
-        armCfg.SoftwareLimitSwitch.ForwardSoftLimitThreshold = MAX_DEG;
+        // Software limits (arm rotations): the motor refuses to drive past these positions
+        armCfg.SoftwareLimitSwitch.ForwardSoftLimitThreshold = MAX_DEG / 360.0;
         armCfg.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-        armCfg.SoftwareLimitSwitch.ReverseSoftLimitThreshold = MIN_DEG;
+        armCfg.SoftwareLimitSwitch.ReverseSoftLimitThreshold = MIN_DEG / 360.0;
         armCfg.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
 
         applyConfig(arm, armCfg);
 
-        // 100 Hz on the signals the tuning dashboard and tests read (smoother graphs, better data)
-        BaseStatusSignal.setUpdateFrequencyForAll(100,
+        signals = new BaseStatusSignal[] {
             arm.getPosition(), arm.getVelocity(), arm.getAcceleration(),
             arm.getMotorVoltage(), arm.getStatorCurrent(), arm.getSupplyVoltage(),
-            arm.getClosedLoopReference(), arm.getClosedLoopReferenceSlope(),
-            arm.getClosedLoopError());
+            arm.getClosedLoopReference(), arm.getClosedLoopReferenceSlope(), arm.getClosedLoopError()};
+        // 100 Hz on the signals the tuning dashboard and tests read (smoother graphs, better data)
+        BaseStatusSignal.setUpdateFrequencyForAll(100, signals);
+    }
+
+    /**
+     * Slot 0 with Arm_Cosine gravity. Phoenix computes kG * cos(position + offset), with the offset limited
+     * to +-0.25 rot. Horizontal at HORIZONTAL_DEG means offset = -HORIZONTAL_DEG / 360. If that is outside
+     * +-90 deg, shift it by half a turn and flip kG's sign: -cos(x + 0.5 rot) == cos(x).
+     */
+    private static Slot0Configs slot0(double kG, double kS, double kV, double kA,
+                                      double kP, double kI, double kD, double horizontalDeg) {
+        double offsetDeg = MathUtil.inputModulus(-horizontalDeg, -180.0, 180.0);
+        double gravitySign = 1.0;
+        if (offsetDeg > 90.0) {
+            offsetDeg -= 180.0;
+            gravitySign = -1.0;
+        } else if (offsetDeg < -90.0) {
+            offsetDeg += 180.0;
+            gravitySign = -1.0;
+        }
+        return new Slot0Configs()
+            .withGravityType(GravityTypeValue.Arm_Cosine)
+            .withGravityArmPositionOffset(offsetDeg / 360.0)
+            .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign)
+            .withKG(gravitySign * kG).withKS(kS).withKV(kV).withKA(kA)
+            .withKP(kP).withKI(kI).withKD(kD);
     }
 
     /* Apply a config, retrying a few times so a busy CAN bus at boot doesn't skip it */
@@ -107,53 +148,66 @@ public class Arm extends SubsystemBase {
             if (status.isOK()) break;
         }
         if (!status.isOK()) {
-            System.out.println("Elevator config failed on ID " + motor.getDeviceID() + ": " + status);
+            System.out.println("Arm config failed on ID " + motor.getDeviceID() + ": " + status);
         }
     }
 
-    public void setArmPosition(double pos) {
-        armTargetPos = MathUtil.clamp(pos, MIN_DEG, MAX_DEG);
-        arm.setControl(mmRequest.withPosition(armTargetPos* gearRatio / 360.0));
+    /** Move to an angle in degrees from rest (Motion Magic). */
+    public void setArmPosition(double deg) {
+        armTargetDeg = MathUtil.clamp(deg, MIN_DEG, MAX_DEG);
+        arm.setControl(mmRequest.withPosition(armTargetDeg / 360.0));
     }
 
-    public void nudgeArm(double deltaPos) {
-        setArmPosition(armTargetPos + deltaPos);
+    public void nudgeArm(double deltaDeg) {
+        setArmPosition(armTargetDeg + deltaDeg);
     }
 
     public void setArmVoltage(double volts) {
         arm.setControl(voltageRequest.withOutput(volts));
     }
 
+    /** Hold the current angle. */
     public void stopArm() {
         setArmPosition(getArmDeg());
     }
 
+    /** Call with the arm resting on its hard stop. */
     public void zeroArm() {
         arm.setPosition(0);
-        armTargetPos = 0;
+        armTargetDeg = 0;
     }
 
     public boolean isAtTarget() {
-        return Math.abs(getArmDeg() - armTargetPos) < AT_TARGET_TOLERANCE;
+        return Math.abs(getArmDeg() - armTargetDeg) < AT_TARGET_TOLERANCE;
     }
 
+    /** Degrees from rest. */
     public double getArmDeg() {
-        return arm.getPosition().getValueAsDouble()* 360.0 / gearRatio;
+        return arm.getPosition().getValueAsDouble() * 360.0;
     }
 
-    /* ===================== Live tuning (used by the Elastic tuning dashboard) ===================== */
+    /** Degrees above horizontal (negative below). 90 = straight up. */
+    public double getAngleFromHorizontalDeg() {
+        return getArmDeg() - horizontalDeg;
+    }
 
-    /** Replace the Slot 0 gains on the leader. Gravity type and kS sign stay the same as in the constructor. */
+    /* ===================== Live tuning (used by the Elastic arm tuning dashboard) ===================== */
+
+    /** Replace the Slot 0 gains. Gravity stays Arm_Cosine, using the current horizontal angle. */
     public StatusCode applyGains(double kG, double kS, double kV, double kA, double kP, double kI, double kD) {
-        Slot0Configs slot0 = new Slot0Configs()
-            .withGravityType(GravityTypeValue.Elevator_Static)
-            .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign)
-            .withKG(kG).withKS(kS).withKV(kV).withKA(kA)
-            .withKP(kP).withKI(kI).withKD(kD);
-        return arm.getConfigurator().apply(slot0, 0.05);
+        gains = new double[] {kG, kS, kV, kA, kP, kI, kD};
+        return arm.getConfigurator().apply(slot0(kG, kS, kV, kA, kP, kI, kD, horizontalDeg), 0.05);
     }
 
-    /** Replace the Motion Magic profile limits (cruise velocity, acceleration, jerk). */
+    /** Change where horizontal is (degrees from rest) and re-apply the gravity offset. */
+    public StatusCode setHorizontalDeg(double deg) {
+        horizontalDeg = deg;
+        return applyGains(gains[0], gains[1], gains[2], gains[3], gains[4], gains[5], gains[6]);
+    }
+
+    public double getHorizontalDeg() { return horizontalDeg; }
+
+    /** Motion Magic limits in arm rotations: rot/s, rot/s^2, rot/s^3. */
     public StatusCode applyProfile(double cruiseVelocity, double acceleration, double jerk) {
         MotionMagicConfigs mm = new MotionMagicConfigs()
             .withMotionMagicCruiseVelocity(cruiseVelocity)
@@ -162,32 +216,43 @@ public class Arm extends SubsystemBase {
         return arm.getConfigurator().apply(mm, 0.05);
     }
 
+    public StatusCode applyCurrentLimits(double statorAmps, double supplyAmps) {
+        CurrentLimitsConfigs limits = new CurrentLimitsConfigs()
+            .withStatorCurrentLimit(statorAmps).withStatorCurrentLimitEnable(true)
+            .withSupplyCurrentLimit(supplyAmps).withSupplyCurrentLimitEnable(true);
+        return arm.getConfigurator().apply(limits, 0.05);
+    }
+
     /** Short the motor leads: the strongest neutral brake (used to stop after a voltage test). */
     public void brakeArm() {
         arm.setControl(brakeRequest);
     }
 
-    public double getTargetPosition() { return armTargetPos; }
-    public double getVelocity() { return arm.getVelocity().getValueAsDouble(); }
-    public double getAcceleration() { return arm.getAcceleration().getValueAsDouble(); }
+    public double getTargetDeg() { return armTargetDeg; }
+    /** Degrees per second. */
+    public double getVelocityDegPerSec() { return arm.getVelocity().getValueAsDouble() * 360.0; }
+    /** Arm rotations per second (the unit kV uses). */
+    public double getVelocityRps() { return arm.getVelocity().getValueAsDouble(); }
+    /** Arm rotations per second^2 (the unit kA uses). */
+    public double getAccelerationRps2() { return arm.getAcceleration().getValueAsDouble(); }
     public double getMotorVoltage() { return arm.getMotorVoltage().getValueAsDouble(); }
-    public double getLeaderCurrent() { return arm.getStatorCurrent().getValueAsDouble(); }
+    public double getCurrent() { return arm.getStatorCurrent().getValueAsDouble(); }
     public double getSupplyVoltage() { return arm.getSupplyVoltage().getValueAsDouble(); }
-    public double getProfileReference() { return arm.getClosedLoopReference().getValueAsDouble(); }
-    public double getProfileVelocity() { return arm.getClosedLoopReferenceSlope().getValueAsDouble(); }
 
     @Override
     public void periodic() {
-        SmartDashboard.putNumber("Arm/Position", getArmDeg()); 
-        SmartDashboard.putNumber("Arm/ActualPosition", armTargetPos* gearRatio / 360.0);
-        SmartDashboard.putNumber("Arm/Target", armTargetPos);
-        SmartDashboard.putNumber("Arm/ProfileReference", arm.getClosedLoopReference().getValueAsDouble());
-        SmartDashboard.putNumber("Arm/ProfileError", arm.getClosedLoopError().getValueAsDouble());
-        SmartDashboard.putNumber("Arm/Velocity", arm.getVelocity().getValueAsDouble());
-        SmartDashboard.putNumber("Arm/ProfileVelocity", arm.getClosedLoopReferenceSlope().getValueAsDouble());
-        SmartDashboard.putNumber("Arm/Battery", arm.getSupplyVoltage().getValueAsDouble());
-        SmartDashboard.putNumber("Arm/MotorVoltage", arm.getMotorVoltage().getValueAsDouble());
-        SmartDashboard.putNumber("Arm/LeaderCurrent", arm.getStatorCurrent().getValueAsDouble());
+        BaseStatusSignal.refreshAll(signals);
+        SmartDashboard.putNumber("Arm/Position", getArmDeg());
+        SmartDashboard.putNumber("Arm/Target", armTargetDeg);
+        SmartDashboard.putNumber("Arm/AngleFromHorizontal", getAngleFromHorizontalDeg());
+        SmartDashboard.putNumber("Arm/ProfileReference", arm.getClosedLoopReference().getValueAsDouble() * 360.0);
+        SmartDashboard.putNumber("Arm/ProfileError", arm.getClosedLoopError().getValueAsDouble() * 360.0);
+        SmartDashboard.putNumber("Arm/Velocity", getVelocityDegPerSec());
+        SmartDashboard.putNumber("Arm/ProfileVelocity", arm.getClosedLoopReferenceSlope().getValueAsDouble() * 360.0);
+        SmartDashboard.putNumber("Arm/GravityFF", gains[0] * Math.cos(Math.toRadians(getAngleFromHorizontalDeg())));
+        SmartDashboard.putNumber("Arm/Battery", getSupplyVoltage());
+        SmartDashboard.putNumber("Arm/MotorVoltage", getMotorVoltage());
+        SmartDashboard.putNumber("Arm/Current", getCurrent());
         SmartDashboard.putBoolean("Arm/AtTarget", isAtTarget());
     }
 }
