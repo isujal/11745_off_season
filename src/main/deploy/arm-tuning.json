@@ -9,10 +9,10 @@
         "containers": [
           {
             "title": "0 Zero Arm",
-            "x": 0,
-            "y": 0,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/0 Zero Arm",
@@ -22,10 +22,10 @@
           },
           {
             "title": "Set Horizontal Here",
-            "x": 256,
-            "y": 0,
-            "width": 256,
-            "height": 128,
+            "x": 256.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/Set Horizontal Here",
@@ -35,10 +35,10 @@
           },
           {
             "title": "Stop and Hold",
-            "x": 512,
-            "y": 0,
-            "width": 256,
-            "height": 128,
+            "x": 512.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/Stop and Hold",
@@ -48,10 +48,10 @@
           },
           {
             "title": "1 Go To A",
-            "x": 768,
-            "y": 0,
-            "width": 256,
-            "height": 128,
+            "x": 768.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/1 Go To A",
@@ -61,10 +61,10 @@
           },
           {
             "title": "Angle (deg)",
-            "x": 1024,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Arm/Position",
@@ -75,10 +75,10 @@
           },
           {
             "title": "Target (deg)",
-            "x": 1152,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Arm/Target",
@@ -89,10 +89,10 @@
           },
           {
             "title": "2 Go To B",
-            "x": 0,
-            "y": 128,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/2 Go To B",
@@ -102,10 +102,10 @@
           },
           {
             "title": "3 Step Test A-B",
-            "x": 256,
-            "y": 128,
-            "width": 256,
-            "height": 128,
+            "x": 256.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/3 Step Test A-B",
@@ -115,10 +115,10 @@
           },
           {
             "title": "4 kG-kS Test",
-            "x": 512,
-            "y": 128,
-            "width": 256,
-            "height": 128,
+            "x": 512.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/4 kG-kS Test",
@@ -128,10 +128,10 @@
           },
           {
             "title": "5 kV-kA Sweep",
-            "x": 768,
-            "y": 128,
-            "width": 256,
-            "height": 128,
+            "x": 768.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/5 kV-kA Sweep",
@@ -141,10 +141,10 @@
           },
           {
             "title": "Velocity deg/s",
-            "x": 1024,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Arm/Velocity",
@@ -155,10 +155,10 @@
           },
           {
             "title": "From Horiz",
-            "x": 1152,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Arm/AngleFromHorizontal",
@@ -169,10 +169,10 @@
           },
           {
             "title": "6 Manual Voltage",
-            "x": 0,
-            "y": 256,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/6 Manual Voltage",
@@ -182,10 +182,10 @@
           },
           {
             "title": "7 Hold Gravity Only",
-            "x": 256,
-            "y": 256,
-            "width": 256,
-            "height": 128,
+            "x": 256.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/7 Hold Gravity Only",
@@ -195,10 +195,10 @@
           },
           {
             "title": "8 Apply Measured FF",
-            "x": 512,
-            "y": 256,
-            "width": 256,
-            "height": 128,
+            "x": 512.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/8 Apply Measured FF",
@@ -208,10 +208,10 @@
           },
           {
             "title": "Manual V",
-            "x": 768,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 768.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Settings/Manual Volts",
@@ -222,10 +222,10 @@
           },
           {
             "title": "Setpoint A",
-            "x": 896,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 896.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Settings/Setpoint A",
@@ -236,10 +236,10 @@
           },
           {
             "title": "Setpoint B",
-            "x": 1024,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Settings/Setpoint B",
@@ -250,10 +250,10 @@
           },
           {
             "title": "Horizontal Deg",
-            "x": 1152,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Setup/Horizontal Deg",
@@ -264,10 +264,10 @@
           },
           {
             "title": "kG",
-            "x": 0,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 0.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Gains/kG",
@@ -278,10 +278,10 @@
           },
           {
             "title": "kS",
-            "x": 128,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 128.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Gains/kS",
@@ -292,10 +292,10 @@
           },
           {
             "title": "kV",
-            "x": 256,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 256.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Gains/kV",
@@ -306,10 +306,10 @@
           },
           {
             "title": "kA",
-            "x": 384,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 384.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Gains/kA",
@@ -320,10 +320,10 @@
           },
           {
             "title": "kP",
-            "x": 512,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 512.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Gains/kP",
@@ -334,10 +334,10 @@
           },
           {
             "title": "kI",
-            "x": 640,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 640.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Gains/kI",
@@ -348,10 +348,10 @@
           },
           {
             "title": "kD",
-            "x": 768,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 768.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Gains/kD",
@@ -362,10 +362,10 @@
           },
           {
             "title": "Motor V",
-            "x": 896,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 896.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Arm/MotorVoltage",
@@ -376,10 +376,10 @@
           },
           {
             "title": "Current A",
-            "x": 1024,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Arm/Current",
@@ -390,10 +390,10 @@
           },
           {
             "title": "At Target",
-            "x": 1152,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Boolean Box",
             "properties": {
               "topic": "/SmartDashboard/Arm/AtTarget",
@@ -403,10 +403,10 @@
           },
           {
             "title": "Cruise rot/s",
-            "x": 0,
-            "y": 512,
-            "width": 128,
-            "height": 128,
+            "x": 0.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Profile/Cruise Velocity",
@@ -417,10 +417,10 @@
           },
           {
             "title": "Accel rot/s2",
-            "x": 128,
-            "y": 512,
-            "width": 128,
-            "height": 128,
+            "x": 128.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Profile/Acceleration",
@@ -431,10 +431,10 @@
           },
           {
             "title": "Jerk rot/s3",
-            "x": 256,
-            "y": 512,
-            "width": 128,
-            "height": 128,
+            "x": 256.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Profile/Jerk",
@@ -445,10 +445,10 @@
           },
           {
             "title": "Stator A",
-            "x": 384,
-            "y": 512,
-            "width": 128,
-            "height": 128,
+            "x": 384.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Limits/Stator Current",
@@ -459,10 +459,10 @@
           },
           {
             "title": "Supply A",
-            "x": 512,
-            "y": 512,
-            "width": 128,
-            "height": 128,
+            "x": 512.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Limits/Supply Current",
@@ -473,10 +473,10 @@
           },
           {
             "title": "Status",
-            "x": 640,
-            "y": 512,
-            "width": 640,
-            "height": 128,
+            "x": 640.0,
+            "y": 512.0,
+            "width": 640.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/Status",
@@ -495,10 +495,10 @@
         "containers": [
           {
             "title": "4 kG-kS Test",
-            "x": 0,
-            "y": 0,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/4 kG-kS Test",
@@ -508,10 +508,10 @@
           },
           {
             "title": "kG Test Angle",
-            "x": 256,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 256.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Settings/kG Test Angle",
@@ -522,10 +522,10 @@
           },
           {
             "title": "Ramp V/s",
-            "x": 384,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 384.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Settings/Ramp Rate",
@@ -536,10 +536,10 @@
           },
           {
             "title": "kG (meas)",
-            "x": 512,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 512.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/kG",
@@ -550,10 +550,10 @@
           },
           {
             "title": "kS (meas)",
-            "x": 640,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 640.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/kS",
@@ -564,10 +564,10 @@
           },
           {
             "title": "V_up",
-            "x": 768,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 768.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/V_up",
@@ -578,10 +578,10 @@
           },
           {
             "title": "V_down",
-            "x": 896,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 896.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/V_down",
@@ -592,10 +592,10 @@
           },
           {
             "title": "Test From Horiz",
-            "x": 1024,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/Test Angle From Horizontal",
@@ -606,10 +606,10 @@
           },
           {
             "title": "Gravity Drift",
-            "x": 1152,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/Drift",
@@ -620,10 +620,10 @@
           },
           {
             "title": "5 kV-kA Sweep",
-            "x": 0,
-            "y": 128,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/5 kV-kA Sweep",
@@ -633,10 +633,10 @@
           },
           {
             "title": "kV Volts 1",
-            "x": 256,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 256.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Settings/kV Volts 1",
@@ -647,10 +647,10 @@
           },
           {
             "title": "kV Volts 2",
-            "x": 384,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 384.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Settings/kV Volts 2",
@@ -661,10 +661,10 @@
           },
           {
             "title": "kV Volts 3",
-            "x": 512,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 512.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Settings/kV Volts 3",
@@ -675,10 +675,10 @@
           },
           {
             "title": "Sweep Start",
-            "x": 640,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 640.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Settings/Sweep Start",
@@ -689,10 +689,10 @@
           },
           {
             "title": "Sweep Stop",
-            "x": 768,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 768.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Settings/Sweep Stop",
@@ -703,10 +703,10 @@
           },
           {
             "title": "kV (meas)",
-            "x": 896,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 896.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/kV",
@@ -717,10 +717,10 @@
           },
           {
             "title": "kA (meas)",
-            "x": 1024,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/kA",
@@ -731,10 +731,10 @@
           },
           {
             "title": "Fit R2",
-            "x": 1152,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/Fit R2",
@@ -745,10 +745,10 @@
           },
           {
             "title": "3 Step Test A-B",
-            "x": 0,
-            "y": 256,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/3 Step Test A-B",
@@ -758,10 +758,10 @@
           },
           {
             "title": "Setpoint A",
-            "x": 256,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 256.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Settings/Setpoint A",
@@ -772,10 +772,10 @@
           },
           {
             "title": "Setpoint B",
-            "x": 384,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 384.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Settings/Setpoint B",
@@ -786,10 +786,10 @@
           },
           {
             "title": "Step Repeats",
-            "x": 512,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 512.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Settings/Step Repeats",
@@ -800,10 +800,10 @@
           },
           {
             "title": "Settle Tol",
-            "x": 640,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 640.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Settings/Settle Tolerance",
@@ -814,10 +814,10 @@
           },
           {
             "title": "Out Time s",
-            "x": 768,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 768.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/Up Move Time",
@@ -828,10 +828,10 @@
           },
           {
             "title": "Back Time s",
-            "x": 896,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 896.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/Down Move Time",
@@ -842,10 +842,10 @@
           },
           {
             "title": "Profile s",
-            "x": 1024,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/Profile Time (approx)",
@@ -856,10 +856,10 @@
           },
           {
             "title": "Overshoot",
-            "x": 1152,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/Max Overshoot",
@@ -870,10 +870,10 @@
           },
           {
             "title": "7 Hold Gravity Only",
-            "x": 0,
-            "y": 384,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 384.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/7 Hold Gravity Only",
@@ -883,10 +883,10 @@
           },
           {
             "title": "kG (fit)",
-            "x": 256,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 256.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/kG (fit)",
@@ -897,10 +897,10 @@
           },
           {
             "title": "kS (fit)",
-            "x": 384,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 384.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/kS (fit)",
@@ -911,10 +911,10 @@
           },
           {
             "title": "Suggest Horiz",
-            "x": 512,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 512.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/Suggested Horizontal",
@@ -925,10 +925,10 @@
           },
           {
             "title": "Peak A",
-            "x": 640,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 640.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/Peak Current",
@@ -939,10 +939,10 @@
           },
           {
             "title": "Peak V",
-            "x": 768,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 768.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/Peak Voltage",
@@ -953,10 +953,10 @@
           },
           {
             "title": "Status",
-            "x": 896,
-            "y": 384,
-            "width": 384,
-            "height": 128,
+            "x": 896.0,
+            "y": 384.0,
+            "width": 384.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/Status",
@@ -967,10 +967,10 @@
           },
           {
             "title": "8 Apply Measured FF",
-            "x": 0,
-            "y": 512,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 512.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/8 Apply Measured FF",
@@ -980,10 +980,10 @@
           },
           {
             "title": "9 Print Constants",
-            "x": 256,
-            "y": 512,
-            "width": 256,
-            "height": 128,
+            "x": 256.0,
+            "y": 512.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/9 Print Constants",
@@ -993,10 +993,10 @@
           },
           {
             "title": "Java Constants (copy into Arm.java)",
-            "x": 512,
-            "y": 512,
-            "width": 768,
-            "height": 128,
+            "x": 512.0,
+            "y": 512.0,
+            "width": 768.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/Java Constants",
@@ -1015,10 +1015,10 @@
         "containers": [
           {
             "title": "Angle (deg)",
-            "x": 0,
-            "y": 0,
-            "width": 256,
-            "height": 256,
+            "x": 0.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Arm/Position",
@@ -1027,16 +1027,16 @@
               "time_displayed": 5.0,
               "color": 4278238420,
               "line_width": 2.0,
-              "min_value": 0,
-              "max_value": 210
+              "min_value": 0.0,
+              "max_value": 210.0
             }
           },
           {
             "title": "Profile Reference (deg)",
-            "x": 256,
-            "y": 0,
-            "width": 256,
-            "height": 256,
+            "x": 256.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Arm/ProfileReference",
@@ -1045,16 +1045,16 @@
               "time_displayed": 5.0,
               "color": 4294951175,
               "line_width": 2.0,
-              "min_value": 0,
-              "max_value": 210
+              "min_value": 0.0,
+              "max_value": 210.0
             }
           },
           {
             "title": "Profile Error (deg)",
-            "x": 512,
-            "y": 0,
-            "width": 256,
-            "height": 256,
+            "x": 512.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Arm/ProfileError",
@@ -1067,10 +1067,10 @@
           },
           {
             "title": "Velocity (deg/s)",
-            "x": 768,
-            "y": 0,
-            "width": 256,
-            "height": 256,
+            "x": 768.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Arm/Velocity",
@@ -1083,10 +1083,10 @@
           },
           {
             "title": "Profile Velocity (deg/s)",
-            "x": 1024,
-            "y": 0,
-            "width": 256,
-            "height": 256,
+            "x": 1024.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Arm/ProfileVelocity",
@@ -1099,10 +1099,10 @@
           },
           {
             "title": "Motor Voltage (V)",
-            "x": 0,
-            "y": 256,
-            "width": 256,
-            "height": 256,
+            "x": 0.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Arm/MotorVoltage",
@@ -1111,16 +1111,16 @@
               "time_displayed": 5.0,
               "color": 4288423856,
               "line_width": 2.0,
-              "min_value": -12,
-              "max_value": 12
+              "min_value": -12.0,
+              "max_value": 12.0
             }
           },
           {
             "title": "Current (A)",
-            "x": 256,
-            "y": 256,
-            "width": 256,
-            "height": 256,
+            "x": 256.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Arm/Current",
@@ -1133,10 +1133,10 @@
           },
           {
             "title": "Gravity FF (V)",
-            "x": 512,
-            "y": 256,
-            "width": 256,
-            "height": 256,
+            "x": 512.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Arm/GravityFF",
@@ -1149,10 +1149,10 @@
           },
           {
             "title": "Battery (V)",
-            "x": 768,
-            "y": 256,
-            "width": 256,
-            "height": 256,
+            "x": 768.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Arm/Battery",
@@ -1161,16 +1161,16 @@
               "time_displayed": 5.0,
               "color": 4287349578,
               "line_width": 2.0,
-              "min_value": 6,
+              "min_value": 6.0,
               "max_value": 13.5
             }
           },
           {
             "title": "kP",
-            "x": 1024,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Gains/kP",
@@ -1181,10 +1181,10 @@
           },
           {
             "title": "kD",
-            "x": 1152,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Gains/kD",
@@ -1195,10 +1195,10 @@
           },
           {
             "title": "kA",
-            "x": 1024,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Gains/kA",
@@ -1209,10 +1209,10 @@
           },
           {
             "title": "Accel rot/s2",
-            "x": 1152,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Profile/Acceleration",
@@ -1223,10 +1223,10 @@
           },
           {
             "title": "1 Go To A",
-            "x": 0,
-            "y": 512,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 512.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/1 Go To A",
@@ -1236,10 +1236,10 @@
           },
           {
             "title": "2 Go To B",
-            "x": 256,
-            "y": 512,
-            "width": 256,
-            "height": 128,
+            "x": 256.0,
+            "y": 512.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/2 Go To B",
@@ -1249,10 +1249,10 @@
           },
           {
             "title": "3 Step Test A-B",
-            "x": 512,
-            "y": 512,
-            "width": 256,
-            "height": 128,
+            "x": 512.0,
+            "y": 512.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/3 Step Test A-B",
@@ -1262,10 +1262,10 @@
           },
           {
             "title": "Stop and Hold",
-            "x": 768,
-            "y": 512,
-            "width": 256,
-            "height": 128,
+            "x": 768.0,
+            "y": 512.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Tests/Stop and Hold",
@@ -1275,10 +1275,10 @@
           },
           {
             "title": "Final Err",
-            "x": 1024,
-            "y": 512,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/Final Error",
@@ -1289,10 +1289,10 @@
           },
           {
             "title": "Overshoot",
-            "x": 1152,
-            "y": 512,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ArmTuning/Results/Max Overshoot",

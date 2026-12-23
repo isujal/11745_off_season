@@ -9,10 +9,10 @@
         "containers": [
           {
             "title": "0 Zero Elevator",
-            "x": 0,
-            "y": 0,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/0 Zero Elevator",
@@ -22,10 +22,10 @@
           },
           {
             "title": "Stop and Hold",
-            "x": 256,
-            "y": 0,
-            "width": 256,
-            "height": 128,
+            "x": 256.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/Stop and Hold",
@@ -35,10 +35,10 @@
           },
           {
             "title": "1 Go To A",
-            "x": 512,
-            "y": 0,
-            "width": 256,
-            "height": 128,
+            "x": 512.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/1 Go To A",
@@ -48,10 +48,10 @@
           },
           {
             "title": "2 Go To B",
-            "x": 768,
-            "y": 0,
-            "width": 256,
-            "height": 128,
+            "x": 768.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/2 Go To B",
@@ -61,10 +61,10 @@
           },
           {
             "title": "Position",
-            "x": 1024,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Elevator/Position",
@@ -75,10 +75,10 @@
           },
           {
             "title": "Target",
-            "x": 1152,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Elevator/Target",
@@ -89,10 +89,10 @@
           },
           {
             "title": "3 Step Test A-B",
-            "x": 0,
-            "y": 128,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/3 Step Test A-B",
@@ -102,10 +102,10 @@
           },
           {
             "title": "4 kG-kS Test",
-            "x": 256,
-            "y": 128,
-            "width": 256,
-            "height": 128,
+            "x": 256.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/4 kG-kS Test",
@@ -115,10 +115,10 @@
           },
           {
             "title": "5 kV-kA Test",
-            "x": 512,
-            "y": 128,
-            "width": 256,
-            "height": 128,
+            "x": 512.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/5 kV-kA Test",
@@ -128,10 +128,10 @@
           },
           {
             "title": "6 Manual Voltage",
-            "x": 768,
-            "y": 128,
-            "width": 256,
-            "height": 128,
+            "x": 768.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/6 Manual Voltage",
@@ -141,10 +141,10 @@
           },
           {
             "title": "Velocity",
-            "x": 1024,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Elevator/Velocity",
@@ -155,10 +155,10 @@
           },
           {
             "title": "Motor V",
-            "x": 1152,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Elevator/MotorVoltage",
@@ -169,10 +169,10 @@
           },
           {
             "title": "7 Hold kG Only",
-            "x": 0,
-            "y": 256,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/7 Hold kG Only",
@@ -182,10 +182,10 @@
           },
           {
             "title": "8 Apply Measured FF",
-            "x": 256,
-            "y": 256,
-            "width": 256,
-            "height": 128,
+            "x": 256.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/8 Apply Measured FF",
@@ -195,10 +195,10 @@
           },
           {
             "title": "9 Print Constants",
-            "x": 512,
-            "y": 256,
-            "width": 256,
-            "height": 128,
+            "x": 512.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/9 Print Constants",
@@ -208,10 +208,10 @@
           },
           {
             "title": "Manual V",
-            "x": 768,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 768.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Settings/Manual Volts",
@@ -222,10 +222,10 @@
           },
           {
             "title": "Setpoint A",
-            "x": 896,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 896.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Settings/Setpoint A",
@@ -236,10 +236,10 @@
           },
           {
             "title": "Setpoint B",
-            "x": 1024,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Settings/Setpoint B",
@@ -250,10 +250,10 @@
           },
           {
             "title": "Battery V",
-            "x": 1152,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Elevator/Battery",
@@ -264,10 +264,10 @@
           },
           {
             "title": "kG",
-            "x": 0,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 0.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Gains/kG",
@@ -278,10 +278,10 @@
           },
           {
             "title": "kS",
-            "x": 128,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 128.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Gains/kS",
@@ -292,10 +292,10 @@
           },
           {
             "title": "kV",
-            "x": 256,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 256.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Gains/kV",
@@ -306,10 +306,10 @@
           },
           {
             "title": "kA",
-            "x": 384,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 384.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Gains/kA",
@@ -320,10 +320,10 @@
           },
           {
             "title": "kP",
-            "x": 512,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 512.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Gains/kP",
@@ -334,10 +334,10 @@
           },
           {
             "title": "kI",
-            "x": 640,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 640.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Gains/kI",
@@ -348,10 +348,10 @@
           },
           {
             "title": "kD",
-            "x": 768,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 768.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Gains/kD",
@@ -362,10 +362,10 @@
           },
           {
             "title": "Leader A",
-            "x": 896,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 896.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Elevator/LeaderCurrent",
@@ -376,10 +376,10 @@
           },
           {
             "title": "Follower A",
-            "x": 1024,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Elevator/FollowerCurrent",
@@ -390,10 +390,10 @@
           },
           {
             "title": "At Target",
-            "x": 1152,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Boolean Box",
             "properties": {
               "topic": "/SmartDashboard/Elevator/AtTarget",
@@ -403,10 +403,10 @@
           },
           {
             "title": "Cruise Vel",
-            "x": 0,
-            "y": 512,
-            "width": 128,
-            "height": 128,
+            "x": 0.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Profile/Cruise Velocity",
@@ -417,10 +417,10 @@
           },
           {
             "title": "Accel",
-            "x": 128,
-            "y": 512,
-            "width": 128,
-            "height": 128,
+            "x": 128.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Profile/Acceleration",
@@ -431,10 +431,10 @@
           },
           {
             "title": "Jerk",
-            "x": 256,
-            "y": 512,
-            "width": 128,
-            "height": 128,
+            "x": 256.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Profile/Jerk",
@@ -445,10 +445,10 @@
           },
           {
             "title": "Stator A",
-            "x": 384,
-            "y": 512,
-            "width": 128,
-            "height": 128,
+            "x": 384.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Limits/Stator Current",
@@ -459,10 +459,10 @@
           },
           {
             "title": "Supply A",
-            "x": 512,
-            "y": 512,
-            "width": 128,
-            "height": 128,
+            "x": 512.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Limits/Supply Current",
@@ -473,10 +473,10 @@
           },
           {
             "title": "Status",
-            "x": 640,
-            "y": 512,
-            "width": 640,
-            "height": 128,
+            "x": 640.0,
+            "y": 512.0,
+            "width": 640.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/Status",
@@ -495,10 +495,10 @@
         "containers": [
           {
             "title": "4 kG-kS Test",
-            "x": 0,
-            "y": 0,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/4 kG-kS Test",
@@ -508,10 +508,10 @@
           },
           {
             "title": "Ramp V/s",
-            "x": 256,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 256.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Settings/Ramp Rate",
@@ -522,10 +522,10 @@
           },
           {
             "title": "kG (meas)",
-            "x": 384,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 384.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/kG",
@@ -536,10 +536,10 @@
           },
           {
             "title": "kS (meas)",
-            "x": 512,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 512.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/kS",
@@ -550,10 +550,10 @@
           },
           {
             "title": "V_up",
-            "x": 640,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 640.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/V_up",
@@ -564,10 +564,10 @@
           },
           {
             "title": "V_down",
-            "x": 768,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 768.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/V_down",
@@ -578,10 +578,10 @@
           },
           {
             "title": "kG Drift",
-            "x": 896,
-            "y": 0,
-            "width": 128,
-            "height": 128,
+            "x": 896.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/Drift Velocity",
@@ -592,10 +592,10 @@
           },
           {
             "title": "7 Hold kG Only",
-            "x": 1024,
-            "y": 0,
-            "width": 256,
-            "height": 128,
+            "x": 1024.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/7 Hold kG Only",
@@ -605,10 +605,10 @@
           },
           {
             "title": "5 kV-kA Test",
-            "x": 0,
-            "y": 128,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/5 kV-kA Test",
@@ -618,10 +618,10 @@
           },
           {
             "title": "kV Volts 1",
-            "x": 256,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 256.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Settings/kV Volts 1",
@@ -632,10 +632,10 @@
           },
           {
             "title": "kV Volts 2",
-            "x": 384,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 384.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Settings/kV Volts 2",
@@ -646,10 +646,10 @@
           },
           {
             "title": "kV Volts 3",
-            "x": 512,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 512.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Settings/kV Volts 3",
@@ -660,10 +660,10 @@
           },
           {
             "title": "kV Stop Pos",
-            "x": 640,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 640.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Settings/kV Stop Position",
@@ -674,10 +674,10 @@
           },
           {
             "title": "kV (meas)",
-            "x": 768,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 768.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/kV",
@@ -688,10 +688,10 @@
           },
           {
             "title": "kA (meas)",
-            "x": 896,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 896.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/kA",
@@ -702,10 +702,10 @@
           },
           {
             "title": "kG+kS fit",
-            "x": 1024,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/kG+kS (fit)",
@@ -716,10 +716,10 @@
           },
           {
             "title": "Fit R2",
-            "x": 1152,
-            "y": 128,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/Fit R2",
@@ -730,10 +730,10 @@
           },
           {
             "title": "3 Step Test A-B",
-            "x": 0,
-            "y": 256,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/3 Step Test A-B",
@@ -743,10 +743,10 @@
           },
           {
             "title": "Setpoint A",
-            "x": 256,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 256.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Settings/Setpoint A",
@@ -757,10 +757,10 @@
           },
           {
             "title": "Setpoint B",
-            "x": 384,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 384.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Settings/Setpoint B",
@@ -771,10 +771,10 @@
           },
           {
             "title": "Step Repeats",
-            "x": 512,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 512.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Settings/Step Repeats",
@@ -785,10 +785,10 @@
           },
           {
             "title": "Settle Tol",
-            "x": 640,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 640.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Settings/Settle Tolerance",
@@ -799,10 +799,10 @@
           },
           {
             "title": "Up Time s",
-            "x": 768,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 768.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/Up Move Time",
@@ -813,10 +813,10 @@
           },
           {
             "title": "Down Time s",
-            "x": 896,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 896.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/Down Move Time",
@@ -827,10 +827,10 @@
           },
           {
             "title": "Profile s",
-            "x": 1024,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/Profile Time (approx)",
@@ -841,10 +841,10 @@
           },
           {
             "title": "Overshoot",
-            "x": 1152,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/Max Overshoot",
@@ -855,10 +855,10 @@
           },
           {
             "title": "Stop and Hold",
-            "x": 0,
-            "y": 384,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 384.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/Stop and Hold",
@@ -868,10 +868,10 @@
           },
           {
             "title": "Peak A",
-            "x": 256,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 256.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/Peak Current",
@@ -882,10 +882,10 @@
           },
           {
             "title": "Peak V",
-            "x": 384,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 384.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/Peak Voltage",
@@ -896,10 +896,10 @@
           },
           {
             "title": "Final Err",
-            "x": 512,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 512.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/Final Error",
@@ -910,10 +910,10 @@
           },
           {
             "title": "Fit Samples",
-            "x": 640,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 640.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/Fit Samples",
@@ -924,10 +924,10 @@
           },
           {
             "title": "Status",
-            "x": 768,
-            "y": 384,
-            "width": 512,
-            "height": 128,
+            "x": 768.0,
+            "y": 384.0,
+            "width": 512.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/Status",
@@ -938,10 +938,10 @@
           },
           {
             "title": "8 Apply Measured FF",
-            "x": 0,
-            "y": 512,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 512.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/8 Apply Measured FF",
@@ -951,10 +951,10 @@
           },
           {
             "title": "9 Print Constants",
-            "x": 256,
-            "y": 512,
-            "width": 256,
-            "height": 128,
+            "x": 256.0,
+            "y": 512.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/9 Print Constants",
@@ -964,10 +964,10 @@
           },
           {
             "title": "Java Constants (copy into Elevator.java)",
-            "x": 512,
-            "y": 512,
-            "width": 768,
-            "height": 128,
+            "x": 512.0,
+            "y": 512.0,
+            "width": 768.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/Java Constants",
@@ -986,10 +986,10 @@
         "containers": [
           {
             "title": "Position (rot)",
-            "x": 0,
-            "y": 0,
-            "width": 256,
-            "height": 256,
+            "x": 0.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Elevator/Position",
@@ -998,16 +998,16 @@
               "time_displayed": 5.0,
               "color": 4278238420,
               "line_width": 2.0,
-              "min_value": 0,
-              "max_value": 30
+              "min_value": 0.0,
+              "max_value": 30.0
             }
           },
           {
             "title": "Profile Reference (rot)",
-            "x": 256,
-            "y": 0,
-            "width": 256,
-            "height": 256,
+            "x": 256.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Elevator/ProfileReference",
@@ -1016,16 +1016,16 @@
               "time_displayed": 5.0,
               "color": 4294951175,
               "line_width": 2.0,
-              "min_value": 0,
-              "max_value": 30
+              "min_value": 0.0,
+              "max_value": 30.0
             }
           },
           {
             "title": "Profile Error (rot)",
-            "x": 512,
-            "y": 0,
-            "width": 256,
-            "height": 256,
+            "x": 512.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Elevator/ProfileError",
@@ -1038,10 +1038,10 @@
           },
           {
             "title": "Velocity (rps)",
-            "x": 768,
-            "y": 0,
-            "width": 256,
-            "height": 256,
+            "x": 768.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Elevator/Velocity",
@@ -1054,10 +1054,10 @@
           },
           {
             "title": "Profile Velocity (rps)",
-            "x": 1024,
-            "y": 0,
-            "width": 256,
-            "height": 256,
+            "x": 1024.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Elevator/ProfileVelocity",
@@ -1070,10 +1070,10 @@
           },
           {
             "title": "Motor Voltage (V)",
-            "x": 0,
-            "y": 256,
-            "width": 256,
-            "height": 256,
+            "x": 0.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Elevator/MotorVoltage",
@@ -1082,16 +1082,16 @@
               "time_displayed": 5.0,
               "color": 4288423856,
               "line_width": 2.0,
-              "min_value": -12,
-              "max_value": 12
+              "min_value": -12.0,
+              "max_value": 12.0
             }
           },
           {
             "title": "Leader Current (A)",
-            "x": 256,
-            "y": 256,
-            "width": 256,
-            "height": 256,
+            "x": 256.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Elevator/LeaderCurrent",
@@ -1104,10 +1104,10 @@
           },
           {
             "title": "Follower Current (A)",
-            "x": 512,
-            "y": 256,
-            "width": 256,
-            "height": 256,
+            "x": 512.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Elevator/FollowerCurrent",
@@ -1120,10 +1120,10 @@
           },
           {
             "title": "Battery (V)",
-            "x": 768,
-            "y": 256,
-            "width": 256,
-            "height": 256,
+            "x": 768.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/SmartDashboard/Elevator/Battery",
@@ -1132,16 +1132,16 @@
               "time_displayed": 5.0,
               "color": 4287349578,
               "line_width": 2.0,
-              "min_value": 6,
+              "min_value": 6.0,
               "max_value": 13.5
             }
           },
           {
             "title": "kP",
-            "x": 1024,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Gains/kP",
@@ -1152,10 +1152,10 @@
           },
           {
             "title": "kD",
-            "x": 1152,
-            "y": 256,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Gains/kD",
@@ -1166,10 +1166,10 @@
           },
           {
             "title": "kA",
-            "x": 1024,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Gains/kA",
@@ -1180,10 +1180,10 @@
           },
           {
             "title": "Accel",
-            "x": 1152,
-            "y": 384,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Profile/Acceleration",
@@ -1194,10 +1194,10 @@
           },
           {
             "title": "1 Go To A",
-            "x": 0,
-            "y": 512,
-            "width": 256,
-            "height": 128,
+            "x": 0.0,
+            "y": 512.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/1 Go To A",
@@ -1207,10 +1207,10 @@
           },
           {
             "title": "2 Go To B",
-            "x": 256,
-            "y": 512,
-            "width": 256,
-            "height": 128,
+            "x": 256.0,
+            "y": 512.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/2 Go To B",
@@ -1220,10 +1220,10 @@
           },
           {
             "title": "3 Step Test A-B",
-            "x": 512,
-            "y": 512,
-            "width": 256,
-            "height": 128,
+            "x": 512.0,
+            "y": 512.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/3 Step Test A-B",
@@ -1233,10 +1233,10 @@
           },
           {
             "title": "Stop and Hold",
-            "x": 768,
-            "y": 512,
-            "width": 256,
-            "height": 128,
+            "x": 768.0,
+            "y": 512.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Command",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Tests/Stop and Hold",
@@ -1246,10 +1246,10 @@
           },
           {
             "title": "Up Time s",
-            "x": 1024,
-            "y": 512,
-            "width": 128,
-            "height": 128,
+            "x": 1024.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/Up Move Time",
@@ -1260,10 +1260,10 @@
           },
           {
             "title": "Overshoot",
-            "x": 1152,
-            "y": 512,
-            "width": 128,
-            "height": 128,
+            "x": 1152.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/ElevatorTuning/Results/Max Overshoot",
