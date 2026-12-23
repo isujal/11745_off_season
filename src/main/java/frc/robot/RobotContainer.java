@@ -24,8 +24,9 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-
+import frc.robot.commands.up;
 import frc.robot.generated.TunerConstants;
+import frc.robot.subsystems.Arm;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Elevator;
 import frc.robot.tuning.ElevatorTuning;
@@ -51,7 +52,7 @@ public class RobotContainer {
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
     
     private final Elevator elevator = new Elevator();
-
+    private final Arm arm = new Arm();
     /*
      * Elevator tuning dashboard (Elastic tab "Elevator Tuning"): live gains and test buttons.
      * Set to false for competition so nobody can change gains from the dashboard.
@@ -119,6 +120,15 @@ public class RobotContainer {
 
         joystick.a().onTrue(new InstantCommand(() -> elevator.setElevatorPosition(25)));
         joystick.b().onTrue(new InstantCommand(() -> elevator.setElevatorPosition(3)));
+
+        joystick.y().onTrue(new InstantCommand(() -> arm.setArmPosition(188)));
+        joystick.x().onTrue(new InstantCommand(() -> arm.setArmPosition(10.5)));  
+        joystick.rightBumper().toggleOnTrue(new up(elevator, arm));
+
+        // joystick.y().whileTrue(new InstantCommand(() -> arm.setArmVoltage(1)));
+        // joystick.y().whileFalse(new InstantCommand(() -> arm.stopArm()));
+        // joystick.x().whileTrue(new InstantCommand(() -> arm.setArmVoltage(-1)));
+        // joystick.x().whileFalse(new InstantCommand(() -> arm.stopArm()));
 
         operator.back().onTrue(Commands.runOnce(elevator::zeroElevator, elevator).ignoringDisable(true));
         operator.start().onTrue(Commands.runOnce(SignalLogger::stop).ignoringDisable(true));

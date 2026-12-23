@@ -26,18 +26,18 @@ public class Elevator extends SubsystemBase {
 
     /* ===================== TUNING CONSTANTS (all in motor rotations) ===================== */
     // Feedforward
-    public static final double kG = 0.30;  
-    public static final double kS = 0.14;  
-    public static final double kV = 0.10;  
+    public static final double kG = 0.19; // 0.154 + 0.141 + 0.178
+    public static final double kS = 0.2;  //0.218 + 0.198 + 0.150
+    public static final double kV = 0.1136;  
     public static final double kA = 0.00; 
     // Feedback
     public static final double kP = 1.3;  
     public static final double kI = 0.0;   
     public static final double kD = 0.0;   
     // Motion Magic profile
-    public static final double CRUISE_VELOCITY = 80;  
-    public static final double ACCELERATION = 100;   
-    public static final double JERK = 1000;          
+    public static final double CRUISE_VELOCITY = 85;  
+    public static final double ACCELERATION = 150;   
+    public static final double JERK = 1500;          
     // Safety
     public static final double STATOR_CURRENT_LIMIT = 60;
     public static final double SUPPLY_CURRENT_LIMIT = 40; 
