@@ -1,10 +1,15 @@
 package frc.robot.subsystems;
 
+import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusCode;
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
+import com.ctre.phoenix6.configs.MotionMagicConfigs;
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
+import com.ctre.phoenix6.controls.StaticBrake;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.GravityTypeValue;
@@ -21,26 +26,26 @@ public class Elevator extends SubsystemBase {
 
     /* ===================== TUNING CONSTANTS (all in motor rotations) ===================== */
     // Feedforward
-    private static final double kG = 0.30;  
-    private static final double kS = 0.14;  
-    private static final double kV = 0.10;  
-    private static final double kA = 0.00; 
+    public static final double kG = 0.30;  
+    public static final double kS = 0.14;  
+    public static final double kV = 0.10;  
+    public static final double kA = 0.00; 
     // Feedback
-    private static final double kP = 1.3;  
-    private static final double kI = 0.0;   
-    private static final double kD = 0.0;   
+    public static final double kP = 1.3;  
+    public static final double kI = 0.0;   
+    public static final double kD = 0.0;   
     // Motion Magic profile
-    private static final double CRUISE_VELOCITY = 80;  
-    private static final double ACCELERATION = 100;   
-    private static final double JERK = 1000;          
+    public static final double CRUISE_VELOCITY = 80;  
+    public static final double ACCELERATION = 100;   
+    public static final double JERK = 1000;          
     // Safety
-    private static final double STATOR_CURRENT_LIMIT = 60;
-    private static final double SUPPLY_CURRENT_LIMIT = 40; 
+    public static final double STATOR_CURRENT_LIMIT = 60;
+    public static final double SUPPLY_CURRENT_LIMIT = 40; 
     /* ===================================================================================== */
 
     public static final double MIN_DEG = 0.0;  
     public static final double MAX_DEG = 30.0; 
-    private static final double AT_TARGET_TOLERANCE = 0.5; 
+    public static final double AT_TARGET_TOLERANCE = 0.5; 
 
     private static final CANBus kCANBus = new CANBus("canivore");
     private final TalonFX elevator = new TalonFX(21, kCANBus);
@@ -48,6 +53,7 @@ public class Elevator extends SubsystemBase {
 
     private final MotionMagicVoltage mmRequest = new MotionMagicVoltage(0).withSlot(0).withEnableFOC(false);
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(false);
+    private final StaticBrake brakeRequest = new StaticBrake();
 
     private double elevTargetPos = 0.0;
 
@@ -90,6 +96,13 @@ public class Elevator extends SubsystemBase {
         applyConfig(elevator_follower, followerCfg);
 
         elevator_follower.setControl(new Follower(elevator.getDeviceID(), MotorAlignmentValue.Opposed));
+
+        // 100 Hz on the signals the tuning dashboard and tests read (smoother graphs, better data)
+        BaseStatusSignal.setUpdateFrequencyForAll(100,
+            elevator.getPosition(), elevator.getVelocity(), elevator.getAcceleration(),
+            elevator.getMotorVoltage(), elevator.getStatorCurrent(), elevator.getSupplyVoltage(),
+            elevator.getClosedLoopReference(), elevator.getClosedLoopReferenceSlope(),
+            elevator.getClosedLoopError(), elevator_follower.getStatorCurrent());
     }
 
     /* Apply a config, retrying a few times so a busy CAN bus at boot doesn't skip it */
@@ -134,6 +147,52 @@ public class Elevator extends SubsystemBase {
         return elevator.getPosition().getValueAsDouble();
     }
 
+    /* ===================== Live tuning (used by the Elastic tuning dashboard) ===================== */
+
+    /** Replace the Slot 0 gains on the leader. Gravity type and kS sign stay the same as in the constructor. */
+    public StatusCode applyGains(double kG, double kS, double kV, double kA, double kP, double kI, double kD) {
+        Slot0Configs slot0 = new Slot0Configs()
+            .withGravityType(GravityTypeValue.Elevator_Static)
+            .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign)
+            .withKG(kG).withKS(kS).withKV(kV).withKA(kA)
+            .withKP(kP).withKI(kI).withKD(kD);
+        return elevator.getConfigurator().apply(slot0, 0.05);
+    }
+
+    /** Replace the Motion Magic profile limits (cruise velocity, acceleration, jerk). */
+    public StatusCode applyProfile(double cruiseVelocity, double acceleration, double jerk) {
+        MotionMagicConfigs mm = new MotionMagicConfigs()
+            .withMotionMagicCruiseVelocity(cruiseVelocity)
+            .withMotionMagicAcceleration(acceleration)
+            .withMotionMagicJerk(jerk);
+        return elevator.getConfigurator().apply(mm, 0.05);
+    }
+
+    /** Replace the stator and supply current limits on both motors. */
+    public StatusCode applyCurrentLimits(double statorAmps, double supplyAmps) {
+        CurrentLimitsConfigs limits = new CurrentLimitsConfigs()
+            .withStatorCurrentLimit(statorAmps).withStatorCurrentLimitEnable(true)
+            .withSupplyCurrentLimit(supplyAmps).withSupplyCurrentLimitEnable(true);
+        StatusCode leader = elevator.getConfigurator().apply(limits, 0.05);
+        StatusCode follower = elevator_follower.getConfigurator().apply(limits, 0.05);
+        return leader.isOK() ? follower : leader;
+    }
+
+    /** Short the motor leads: the strongest neutral brake (used to stop after a voltage test). */
+    public void brakeElevator() {
+        elevator.setControl(brakeRequest);
+    }
+
+    public double getTargetPosition() { return elevTargetPos; }
+    public double getVelocity() { return elevator.getVelocity().getValueAsDouble(); }
+    public double getAcceleration() { return elevator.getAcceleration().getValueAsDouble(); }
+    public double getMotorVoltage() { return elevator.getMotorVoltage().getValueAsDouble(); }
+    public double getLeaderCurrent() { return elevator.getStatorCurrent().getValueAsDouble(); }
+    public double getFollowerCurrent() { return elevator_follower.getStatorCurrent().getValueAsDouble(); }
+    public double getSupplyVoltage() { return elevator.getSupplyVoltage().getValueAsDouble(); }
+    public double getProfileReference() { return elevator.getClosedLoopReference().getValueAsDouble(); }
+    public double getProfileVelocity() { return elevator.getClosedLoopReferenceSlope().getValueAsDouble(); }
+
     @Override
     public void periodic() {
         SmartDashboard.putNumber("Elevator/Position", getElevatorDeg());
@@ -141,6 +200,8 @@ public class Elevator extends SubsystemBase {
         SmartDashboard.putNumber("Elevator/ProfileReference", elevator.getClosedLoopReference().getValueAsDouble());
         SmartDashboard.putNumber("Elevator/ProfileError", elevator.getClosedLoopError().getValueAsDouble());
         SmartDashboard.putNumber("Elevator/Velocity", elevator.getVelocity().getValueAsDouble());
+        SmartDashboard.putNumber("Elevator/ProfileVelocity", elevator.getClosedLoopReferenceSlope().getValueAsDouble());
+        SmartDashboard.putNumber("Elevator/Battery", elevator.getSupplyVoltage().getValueAsDouble());
         SmartDashboard.putNumber("Elevator/MotorVoltage", elevator.getMotorVoltage().getValueAsDouble());
         SmartDashboard.putNumber("Elevator/LeaderCurrent", elevator.getStatorCurrent().getValueAsDouble());
         SmartDashboard.putNumber("Elevator/FollowerCurrent", elevator_follower.getStatorCurrent().getValueAsDouble());

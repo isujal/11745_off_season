@@ -28,6 +28,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Elevator;
+import frc.robot.tuning.ElevatorTuning;
 
 public class RobotContainer {
     public double speed = 0.2;
@@ -51,6 +52,12 @@ public class RobotContainer {
     
     private final Elevator elevator = new Elevator();
 
+    /*
+     * Elevator tuning dashboard (Elastic tab "Elevator Tuning"): live gains and test buttons.
+     * Set to false for competition so nobody can change gains from the dashboard.
+     */
+    private static final boolean ELEVATOR_TUNING_MODE = true;
+
     /* Elevator heights used in auto, in motor rotations (same as driver A and B buttons) */
     private static final double ELEVATOR_LOW = 3.0;
     private static final double ELEVATOR_HIGH = 25.0;
@@ -60,6 +67,9 @@ public class RobotContainer {
 
     public RobotContainer() {
         configureBindings();
+        if (ELEVATOR_TUNING_MODE) {
+            new ElevatorTuning(elevator);
+        }
         registerNamedCommands(); // must come before the auto chooser is built
         autoChooser = buildAutoChooser();
     }
