@@ -20,42 +20,23 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-/**
- * Arm on one TalonFX (ID 23) through a 47.25:1 reduction.
- *
- * UNITS: the TalonFX is configured with SensorToMechanismRatio = GEAR_RATIO, so everything inside
- * the motor controller (gains, Motion Magic, soft limits) is in ARM rotations, not motor rotations.
- * The public methods use DEGREES measured from the rest position (0 = resting on the hard stop).
- *
- *   kG, kS            volts
- *   kV                volts per (arm rotation per second)      1 rot/s = 360 deg/s
- *   kA                volts per (arm rotation per second^2)
- *   kP                volts per arm rotation of error           1 deg of error = kP / 360 volts
- *   kD                volts per (arm rotation per second) of error
- *   CRUISE_VELOCITY   arm rotations per second                  1.0 = 360 deg/s
- *   ACCELERATION      arm rotations per second^2
- *   JERK              arm rotations per second^3
- *
- * GRAVITY: Arm_Cosine applies kG * cos(angle from horizontal). The controller needs to know where
- * horizontal is: HORIZONTAL_DEG is the arm position (in degrees from rest, as shown on the dashboard)
- * where the arm is level and gravity pulls it back toward rest. Measure it (tuning guide, Test 2).
- */
+
 public class Arm extends SubsystemBase {
 
     /* ===================== TUNING CONSTANTS (arm rotations, see units above) ===================== */
     // Feedforward
-    public static final double kG = 0.10;
-    public static final double kS = 0.10;
-    public static final double kV = 4.70;  // was 0.1 per motor rotation = 0.1 * 47.25 per arm rotation
+    public static final double kG = 0.028;
+    public static final double kS = 0.257;
+    public static final double kV = 4.387;  // was 0.1 per motor rotation = 0.1 * 47.25 per arm rotation
     public static final double kA = 0.00;
     // Feedback
-    public static final double kP = 20.0;  // 1 deg of error -> 20 / 360 = 0.056 V
+    public static final double kP = 210.0;  // 1 deg of error -> 20 / 360 = 0.056 V
     public static final double kI = 0.0;
     public static final double kD = 0.0;
     // Motion Magic profile (safe starting values; tune them with the guide)
-    public static final double CRUISE_VELOCITY = 1.0; // arm rot/s (360 deg/s)
-    public static final double ACCELERATION = 2.0;    // arm rot/s^2
-    public static final double JERK = 20.0;           // arm rot/s^3 (0.1 s ramp)
+    public static final double CRUISE_VELOCITY = 70.0; // arm rot/s (360 deg/s)
+    public static final double ACCELERATION = 12.0;    // arm rot/s^2
+    public static final double JERK = 80.0;           // arm rot/s^3 (0.1 s ramp)
     // Safety
     public static final double STATOR_CURRENT_LIMIT = 60;
     public static final double SUPPLY_CURRENT_LIMIT = 40;
@@ -116,11 +97,7 @@ public class Arm extends SubsystemBase {
         BaseStatusSignal.setUpdateFrequencyForAll(100, signals);
     }
 
-    /**
-     * Slot 0 with Arm_Cosine gravity. Phoenix computes kG * cos(position + offset), with the offset limited
-     * to +-0.25 rot. Horizontal at HORIZONTAL_DEG means offset = -HORIZONTAL_DEG / 360. If that is outside
-     * +-90 deg, shift it by half a turn and flip kG's sign: -cos(x + 0.5 rot) == cos(x).
-     */
+
     private static Slot0Configs slot0(double kG, double kS, double kV, double kA,
                                       double kP, double kI, double kD, double horizontalDeg) {
         double offsetDeg = MathUtil.inputModulus(-horizontalDeg, -180.0, 180.0);
