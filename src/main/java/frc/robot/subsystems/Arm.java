@@ -18,7 +18,11 @@ import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+
+import frc.robot.commands.HardStopHomingCommand;
 
 
 public class Arm extends SubsystemBase {
@@ -46,6 +50,19 @@ public class Arm extends SubsystemBase {
 
     public static final double MIN_DEG = 0.0;
     public static final double MAX_DEG = 209.0;
+
+    /*
+     * Hard-stop homing (HardStopHomingCommand). The hard stop is the rest position = 0 deg, and gravity holds
+     * the arm on it. Numbers are MOTOR rotations (not arm rotations): 5 rot max travel = about 38 deg of arm.
+     * After the first test, set stall amps to about 60% of Homing/Arm/PeakAmps.
+     */
+    private static final HardStopHomingCommand.Config HOMING = HardStopHomingCommand.Config.GENTLE
+        .withSeekVolts(-0.5)          // negative = toward 0 deg (the stop)
+        .withStallAmps(10.0)
+        .withStallVelocity(0.3)
+        .withSettle(0.05, 0.25)
+        .withMaxTravel(5.0)
+        .withTimeout(5.0);
     public static final double GEAR_RATIO = 47.25; // motor rotations per arm rotation
     public static final double AT_TARGET_TOLERANCE = 0.5; // degrees
 
@@ -59,6 +76,7 @@ public class Arm extends SubsystemBase {
     private final BaseStatusSignal[] signals;
 
     private double armTargetDeg = 0.0;
+    private boolean homed = false;
     private double horizontalDeg = HORIZONTAL_DEG;
     private double[] gains = {kG, kS, kV, kA, kP, kI, kD};
 
@@ -152,6 +170,30 @@ public class Arm extends SubsystemBase {
     public void zeroArm() {
         arm.setPosition(0);
         armTargetDeg = 0;
+        homed = true;
+    }
+
+    /* ===================== Homing ===================== */
+
+    /** Find the hard stop and call it 0 deg. Nothing can interrupt it (it takes about a second). */
+    public Command home() {
+        return new HardStopHomingCommand("Arm", arm, HOMING, this::onHomed, this)
+            .withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
+            .withName("Arm home");
+    }
+
+    /** Home only if the arm has not been homed since the robot code started. */
+    public Command homeIfNeeded() {
+        return home().unless(this::isHomed).withName("Arm home if needed");
+    }
+
+    public boolean isHomed() {
+        return homed;
+    }
+
+    private void onHomed() {
+        armTargetDeg = 0;   // the arm rests on the stop; the old target is no longer valid
+        homed = true;
     }
 
     public boolean isAtTarget() {
@@ -231,5 +273,6 @@ public class Arm extends SubsystemBase {
         SmartDashboard.putNumber("Arm/MotorVoltage", getMotorVoltage());
         SmartDashboard.putNumber("Arm/Current", getCurrent());
         SmartDashboard.putBoolean("Arm/AtTarget", isAtTarget());
+        SmartDashboard.putBoolean("Arm/Homed", homed);
     }
 }

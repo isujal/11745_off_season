@@ -23,6 +23,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.commands.up;
 import frc.robot.generated.TunerConstants;
@@ -139,6 +140,11 @@ public class RobotContainer {
 
         operator.back().onTrue(Commands.runOnce(elevator::zeroElevator, elevator).ignoringDisable(true));
         operator.start().onTrue(Commands.runOnce(SignalLogger::stop).ignoringDisable(true));
+
+        // Arm homing: automatically on the first enable (any mode; autos here don't use the arm),
+        // retried on the next enable if it failed. Operator A re-homes any time.
+        new Trigger(DriverStation::isEnabled).and(() -> !arm.isHomed()).onTrue(arm.home());
+        operator.a().onTrue(arm.home());
 
         drivetrain.registerTelemetry(logger::telemeterize);
 
