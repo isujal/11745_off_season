@@ -138,6 +138,14 @@ public class RobotContainer {
         operator.back().onTrue(Commands.runOnce(elevator::zeroElevator, elevator).ignoringDisable(true));
         operator.start().onTrue(Commands.runOnce(SignalLogger::stop).ignoringDisable(true));
 
+        // Arm homing: automatically on the first teleop/test enable (retried next enable if it failed).
+        // Autos home first in getAutonomousCommand(). Operator A re-homes any time.
+        // While homing (about 1 s) nothing can interrupt it, so score/stow presses are ignored.
+        RobotModeTriggers.teleop().or(RobotModeTriggers.test())
+            .and(() -> !arm.isHomed())
+            .onTrue(arm.home());
+        operator.a().onTrue(arm.home());
+
         // Drivetrain SysId (moved off the driver's Y/X, which now score/stow). Run each routine once per log.
         operator.leftBumper().and(operator.y()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
         operator.leftBumper().and(operator.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
@@ -183,7 +191,12 @@ public class RobotContainer {
     }
 
     public Command getAutonomousCommand() {
-        /* Run the auto selected on the dashboard */
-        return autoChooser.getSelected();
+        /*
+         * Home the arm first if needed (only after a code restart/power-up), then run the selected auto.
+         * Both run as proxies so the auto keeps its own requirements and homing can't be cut off by it.
+         */
+        Command auto = autoChooser.getSelected();
+        return Commands.sequence(arm.homeIfNeeded().asProxy(), auto.asProxy())
+            .withName("Auto: " + auto.getName());
     }
 }
