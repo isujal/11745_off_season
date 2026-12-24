@@ -184,7 +184,10 @@ public class Arm extends SubsystemBase {
 
     /** Home only if the arm has not been homed since the robot code started. */
     public Command homeIfNeeded() {
-        return home().unless(this::isHomed).withName("Arm home if needed");
+        // unless() drops the interrupt behavior of home(), so set it again here
+        return home().unless(this::isHomed)
+            .withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
+            .withName("Arm home if needed");
     }
 
     public boolean isHomed() {
