@@ -18,6 +18,8 @@ import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 
@@ -166,6 +168,30 @@ public class Arm extends SubsystemBase {
     /** Degrees above horizontal (negative below). 90 = straight up. */
     public double getAngleFromHorizontalDeg() {
         return getArmDeg() - horizontalDeg;
+    }
+
+    /* ===================== Commands (each one requires this arm) ===================== */
+
+    /** Start a move to an angle (degrees from rest) and finish right away. The TalonFX keeps moving/holding. */
+    public Command setTarget(double deg) {
+        return runOnce(() -> setArmPosition(deg)).withName("Arm target " + deg);
+    }
+
+    /** Move to an angle (degrees from rest) and finish when it gets there. It keeps holding afterwards. */
+    public Command moveTo(double deg) {
+        return runOnce(() -> setArmPosition(deg))
+            .andThen(Commands.waitUntil(this::isAtTarget))
+            .withName("Arm to " + deg);
+    }
+
+    /** Move the target by a small angle (degrees). */
+    public Command nudge(double deltaDeg) {
+        return runOnce(() -> nudgeArm(deltaDeg)).withName("Arm nudge " + deltaDeg);
+    }
+
+    /** Zero the angle; the arm must be resting on its hard stop. Works while disabled. */
+    public Command zero() {
+        return runOnce(this::zeroArm).ignoringDisable(true).withName("Zero arm");
     }
 
     /* ===================== Live tuning (used by the Elastic arm tuning dashboard) ===================== */

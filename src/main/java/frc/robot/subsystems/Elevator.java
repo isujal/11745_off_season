@@ -20,6 +20,8 @@ import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Elevator extends SubsystemBase {
@@ -145,6 +147,30 @@ public class Elevator extends SubsystemBase {
 
     public double getElevatorDeg() {
         return elevator.getPosition().getValueAsDouble();
+    }
+
+    /* ===================== Commands (each one requires this elevator) ===================== */
+
+    /** Start a move to a height (motor rotations) and finish right away. The TalonFX keeps moving/holding. */
+    public Command setTarget(double rot) {
+        return runOnce(() -> setElevatorPosition(rot)).withName("Elevator target " + rot);
+    }
+
+    /** Move to a height (motor rotations) and finish when it gets there. It keeps holding afterwards. */
+    public Command moveTo(double rot) {
+        return runOnce(() -> setElevatorPosition(rot))
+            .andThen(Commands.waitUntil(this::isAtTarget))
+            .withName("Elevator to " + rot);
+    }
+
+    /** Move the target up or down by a small amount (motor rotations). */
+    public Command nudge(double deltaRot) {
+        return runOnce(() -> nudgeElevator(deltaRot)).withName("Elevator nudge " + deltaRot);
+    }
+
+    /** Apply a voltage while the command runs (e.g. while a trigger is held), then hold where it stopped. */
+    public Command manualVoltage(double volts) {
+        return runEnd(() -> setElevatorVoltage(volts), this::stopElevator).withName("Elevator manual " + volts + " V");
     }
 
     /* ===================== Live tuning (used by the Elastic tuning dashboard) ===================== */

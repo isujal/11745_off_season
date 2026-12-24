@@ -15,16 +15,17 @@ import com.pathplanner.lib.auto.NamedCommands;
 import com.pathplanner.lib.commands.FollowPathCommand;
 
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.GenericHID.RumbleType;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-import frc.robot.commands.up;
+import frc.robot.Superstructure.Setpoint;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Arm;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
@@ -47,13 +48,15 @@ public class RobotContainer {
     private final Telemetry logger = new Telemetry(MaxSpeed);
 
     private final CommandXboxController joystick = new CommandXboxController(0);
-    /* Second controller (port 1), used only for elevator SysId */
+    /* Second controller (port 1): zeroing, logging and drivetrain SysId */
     private final CommandXboxController operator = new CommandXboxController(1);
 
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
     
     private final Elevator elevator = new Elevator();
     private final Arm arm = new Arm();
+    /* Elevator + arm together: all poses and safe move order live here */
+    private final Superstructure superstructure = new Superstructure(elevator, arm);
     /*
      * Elevator tuning dashboard (Elastic tab "Elevator Tuning"): live gains and test buttons.
      * Set to false for competition so nobody can change gains from the dashboard.
@@ -63,9 +66,8 @@ public class RobotContainer {
     /* Arm tuning dashboard (Elastic tabs "Arm Tuning", "Arm Tests", "Arm Graphs"). False for competition. */
     private static final boolean ARM_TUNING_MODE = true;
 
-    /* Elevator heights used in auto, in motor rotations (same as driver A and B buttons) */
-    private static final double ELEVATOR_LOW = 3.0;
-    private static final double ELEVATOR_HIGH = 25.0;
+    /* Longest an auto waits for a superstructure move before giving up and carrying on */
+    private static final double AUTO_MOVE_TIMEOUT = 3.0;
 
     /* Auto picker on the dashboard: lists every PathPlanner auto in deploy/pathplanner/autos */
     private final SendableChooser<Command> autoChooser;
@@ -83,65 +85,66 @@ public class RobotContainer {
     }
 
     private void configureBindings() {
-        // Note that X is defined as forward according to WPILib convention,
-        // and Y is defined as to the left according to WPILib convention.
+        /* ---------------- Driving (works during every mechanism move: those never require the drivetrain) ---------------- */
+        // X is forward and Y is left (WPILib convention). Speed is scaled down while the elevator is up.
         drivetrain.setDefaultCommand(
-            // Drivetrain will execute this command periodically
-            drivetrain.applyRequest(() ->
-                drive.withVelocityX(-joystick.getLeftY() * MaxSpeed) // Drive forward with negative Y (forward)
-                    .withVelocityY(-joystick.getLeftX() * MaxSpeed) // Drive left with negative X (left)
-                    .withRotationalRate(-joystick.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
-            )
+            drivetrain.applyRequest(() -> {
+                double scale = superstructure.driveSpeedScale();
+                return drive.withVelocityX(-joystick.getLeftY() * MaxSpeed * scale)
+                    .withVelocityY(-joystick.getLeftX() * MaxSpeed * scale)
+                    .withRotationalRate(-joystick.getRightX() * MaxAngularRate);
+            })
         );
 
-        // Idle while the robot is disabled. This ensures the configured
-        // neutral mode is applied to the drive motors while disabled.
+        // Idle while disabled so the configured neutral mode is applied to the drive motors.
         final var idle = new SwerveRequest.Idle();
         RobotModeTriggers.disabled().whileTrue(
             drivetrain.applyRequest(() -> idle).ignoringDisable(true)
         );
 
-        // joystick.a().whileTrue(drivetrain.applyRequest(() -> brake));
-        // joystick.b().whileTrue(drivetrain.applyRequest(() ->
-        //     point.withModuleDirection(new Rotation2d(-joystick.getLeftY(), -joystick.getLeftX()))
-        // ));
-
-        // Run SysId routines when holding back/start and X/Y.
-        // Note that each routine should be run exactly once in a single log.
-
-        joystick.back().and(joystick.y()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
-        joystick.back().and(joystick.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
-        joystick.start().and(joystick.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
-        joystick.start().and(joystick.x()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
-
-        // Reset the field-centric heading on left bumper press.
+        // Reset the field-centric heading.
         joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
 
-        joystick.rightTrigger().whileTrue(new InstantCommand(() -> elevator.setElevatorVoltage(1)));
-        joystick.rightTrigger().whileFalse(new InstantCommand(() -> elevator.stopElevator()));
-        joystick.leftTrigger().whileTrue(new InstantCommand(() -> elevator.setElevatorVoltage(-1)));
-        joystick.leftTrigger().whileFalse(new InstantCommand(() -> elevator.stopElevator()));
+        /* ---------------- Superstructure poses (safe order: see Superstructure.goTo) ---------------- */
+        // Two buttons: always clear what will happen, never gets out of sync.
+        joystick.y().onTrue(superstructure.score());
+        joystick.a().onTrue(superstructure.stow());
+        // Or hold right bumper to score, release to stow.
+        joystick.rightBumper()
+            .onTrue(superstructure.score())
+            .onFalse(superstructure.stow());
 
-        joystick.povUp().onTrue(Commands.runOnce(() -> elevator.nudgeElevator(1), elevator));
-        joystick.povDown().onTrue(Commands.runOnce(() -> elevator.nudgeElevator(-1), elevator));
+        /* ---------------- Small manual corrections ---------------- */
+        // Elevator: triggers drive it with voltage while held, then it holds where you let go.
+        joystick.rightTrigger().whileTrue(elevator.manualVoltage(1.0));
+        joystick.leftTrigger().whileTrue(elevator.manualVoltage(-1.0));
+        // D-pad up/down nudges the elevator target, left/right nudges the arm target.
+        joystick.povUp().onTrue(elevator.nudge(1.0));
+        joystick.povDown().onTrue(elevator.nudge(-1.0));
+        joystick.povRight().onTrue(arm.nudge(2.0));
+        joystick.povLeft().onTrue(arm.nudge(-2.0));
 
-        joystick.a().onTrue(new InstantCommand(() -> elevator.setElevatorPosition(25)));
-        joystick.b().onTrue(new InstantCommand(() -> elevator.setElevatorPosition(3)));
+        /* ---------------- Driver feedback ---------------- */
+        // Short rumble when the superstructure reaches its pose (teleop only).
+        new Trigger(superstructure::atTarget).debounce(0.1)
+            .and(RobotModeTriggers.teleop())
+            .onTrue(Commands.startEnd(
+                    () -> joystick.getHID().setRumble(RumbleType.kBothRumble, 0.5),
+                    () -> joystick.getHID().setRumble(RumbleType.kBothRumble, 0.0))
+                .withTimeout(0.3)
+                .withName("Arrived rumble"));
 
-        joystick.y().onTrue(new InstantCommand(() -> arm.setArmPosition(188)));
-        joystick.x().onTrue(new InstantCommand(() -> arm.setArmPosition(10.5)));  
-        joystick.rightBumper().toggleOnTrue(new up(elevator, arm));
-
-        // joystick.y().whileTrue(new InstantCommand(() -> arm.setArmVoltage(1)));
-        // joystick.y().whileFalse(new InstantCommand(() -> arm.stopArm()));
-        // joystick.x().whileTrue(new InstantCommand(() -> arm.setArmVoltage(-1)));
-        // joystick.x().whileFalse(new InstantCommand(() -> arm.stopArm()));
-
+        /* ---------------- Operator / pit controller (port 1) ---------------- */
         operator.back().onTrue(Commands.runOnce(elevator::zeroElevator, elevator).ignoringDisable(true));
         operator.start().onTrue(Commands.runOnce(SignalLogger::stop).ignoringDisable(true));
 
-        drivetrain.registerTelemetry(logger::telemeterize);
+        // Drivetrain SysId (moved off the driver's Y/X, which now score/stow). Run each routine once per log.
+        operator.leftBumper().and(operator.y()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
+        operator.leftBumper().and(operator.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
+        operator.rightBumper().and(operator.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
+        operator.rightBumper().and(operator.x()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
 
+        drivetrain.registerTelemetry(logger::telemeterize);
     }
 
     /**
@@ -153,11 +156,16 @@ public class RobotContainer {
      * Names must match exactly (case-sensitive).
      */
     private void registerNamedCommands() {
-        // Used by markers in Lpath / Lpath2 (start the move, finish immediately)
-        NamedCommands.registerCommand("elevator_up",
-            new InstantCommand(() -> elevator.setElevatorPosition(ELEVATOR_HIGH), elevator));
-        NamedCommands.registerCommand("elevator_init",
-            new InstantCommand(() -> elevator.setElevatorPosition(ELEVATOR_LOW), elevator));
+        // Markers in Lpath / Lpath2: start the elevator move and finish immediately (the path keeps driving).
+        // Safe on their own because the arm stays tucked.
+        NamedCommands.registerCommand("elevator_up", elevator.setTarget(Setpoint.SCORE.elevatorRot));
+        NamedCommands.registerCommand("elevator_init", elevator.setTarget(Setpoint.STOW.elevatorRot));
+
+        // Full poses in the safe order. They finish when both mechanisms arrive (or after the timeout).
+        //  - As a PathPlanner auto block: the auto waits for it.
+        //  - As a marker: runs while driving; it is cancelled if the path ends first, so leave it time.
+        NamedCommands.registerCommand("score", superstructure.score().withTimeout(AUTO_MOVE_TIMEOUT));
+        NamedCommands.registerCommand("stow", superstructure.stow().withTimeout(AUTO_MOVE_TIMEOUT));
     }
 
     private SendableChooser<Command> buildAutoChooser() {
