@@ -3,9 +3,10 @@ const { chromium } = require('playwright');
   const b = await chromium.launch();
   const p = await b.newPage();
   await p.goto('file://' + process.argv[2]);
-  await p.pdf({ path: process.argv[3], format: 'A4', printBackground: true, displayHeaderFooter: true,
+  await p.evaluate(() => document.fonts.ready);
+  await p.pdf({ path: process.argv[3], format: 'A4', printBackground: true, preferCSSPageSize: true,
+    outline: true, tagged: true, displayHeaderFooter: true,
     headerTemplate: '<div></div>',
-    footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#777">Team 11745 On-Season Software Playbook &middot; page <span class="pageNumber"></span> of <span class="totalPages"></span></div>',
-    margin: { top: '16mm', bottom: '18mm', left: '15mm', right: '15mm' } });
+    footerTemplate: '<div style="font-family:Inter,sans-serif;font-size:7.5px;width:100%;padding:0 15mm;display:flex;justify-content:space-between;color:#5f6c7b"><span>Team 11745 FRC Programming Playbook</span><span class="pageNumber"></span></div>' });
   await b.close();
 })();

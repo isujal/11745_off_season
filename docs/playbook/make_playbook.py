@@ -1,41 +1,23 @@
-import html, sys
+"""Builds the playbook as one HTML page. Use build.sh, which also makes the PDF.
+
+Parts A to E and the appendices are written in this file. The task finder and Parts F to O are
+Markdown files in chapters/ (see README.md).
+
+usage: make_playbook.py out.html [pages.json]
+"""
+import json
+import sys
+from pathlib import Path
+
+from markup import HERE, code_block, contents, number_headings, render
+
 
 def C(code):
-    """Code block, escaped."""
-    return '<pre>' + html.escape(code.strip('\n')) + '</pre>'
+    """Code block. Folder trees are not Java, so they are left without colours."""
+    return code_block(code, "text" if code.strip().startswith("src/main") else "java")
 
-STYLE = """
-<style>
-@page { size: A4; margin: 16mm 15mm 18mm 15mm; }
-body { font-family: "Inter","Segoe UI","DejaVu Sans","Liberation Sans",sans-serif; font-size: 10pt; color:#1b1f24; line-height:1.45; }
-h1 { font-size: 20pt; color:#0d47a1; margin: 0 0 6px; page-break-before: always; border-bottom: 3px solid #0d47a1; padding-bottom:4px; }
-h1.first { page-break-before: avoid; }
-h1.part { font-size: 26pt; color:#fff; background:#0d47a1; border:none; padding: 18px 16px; margin-top: 0; }
-h2, h3 { break-after: avoid; page-break-after: avoid; }
-h2 { font-size: 13.5pt; color:#1565c0; margin: 16px 0 5px; }
-h3 { font-size: 11pt; color:#263238; margin: 12px 0 4px; }
-p { margin: 5px 0; }
-table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9pt; page-break-inside: avoid; }
-th { background:#e3f2fd; text-align:left; }
-th, td { border: 1px solid #b0bec5; padding: 3px 6px; vertical-align: top; }
-code { font-family: "DejaVu Sans Mono","Liberation Mono",monospace; font-size: 8.6pt; background:#eceff1; padding: 0 3px; border-radius:3px; }
-pre { font-family: "DejaVu Sans Mono","Liberation Mono",monospace; font-size: 7.9pt; line-height:1.32; background:#f5f7f9; border:1px solid #cfd8dc; border-left: 4px solid #546e7a; padding: 6px 8px; margin: 6px 0 8px; white-space: pre-wrap; page-break-inside: avoid; }
-.box { border-left: 5px solid #1e88e5; background:#e3f2fd; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
-.warn { border-left-color:#e53935; background:#ffebee; }
-.good { border-left-color:#43a047; background:#e8f5e9; }
-.rule { border-left-color:#6a1b9a; background:#f3e5f5; }
-ol li, ul li { margin: 2px 0; }
-.cover { text-align:center; padding-top: 60px; }
-.cover h1 { border:none; font-size: 30pt; page-break-before: avoid; }
-.cover .sub { font-size: 13pt; color:#455a64; }
-.fig { width: 100%; margin: 6px 0; break-inside: avoid; }
-.small { font-size: 8.6pt; color:#455a64; }
-.toc { columns: 2; font-size: 9.5pt; }
-.toc li { margin: 1px 0; }
-.keep { break-inside: avoid; page-break-inside: avoid; }
-.tag { display:inline-block; padding:0 6px; border-radius:3px; color:#fff; font-size:8.5pt; }
-</style>
-"""
+
+STYLE = "<style>" + (HERE / "playbook.css").read_text(encoding="utf-8") + "</style>"
 
 layers_svg = """
 <svg viewBox="0 0 700 380" class="fig" style="max-height:330px" font-family="DejaVu Sans, sans-serif">
@@ -90,61 +72,32 @@ A("<!DOCTYPE html><html><head><meta charset='utf-8'>" + STYLE + "</head><body>")
 # ---------------- COVER ----------------
 A("""
 <div class="cover">
- <h1 class="first">On-Season Software Playbook</h1>
- <p class="sub">FRC Team 11745 &mdash; how to write subsystems, teleop, sequences and autos<br>for any game, any mechanism, as fast and as safe as possible</p>
- <p class="small">WPILib 2026 command-based (Java 17) &middot; Phoenix 6 &middot; CTRE swerve &middot; PathPlannerLib 2026 &middot; ChoreoLib 2026</p>
+ <div class="band">
+  <h1 class="first">FRC Programming Playbook</h1>
+  <p>The best way to do each job: architecture, tuning, swerve, vision, autos, AdvantageScope and events. One method per task, with steps.</p>
+ </div>
+ <div class="facts">
+  <div><h4>In a hurry</h4><p>Open <b>Find your task</b> on the next page. Every row links to its section.</p></div>
+  <div><h4>New to the team</h4><p>Read Part A fully, then the small things in &sect;31, then the chapter for your mechanism.</p></div>
+  <div><h4>At an event</h4><p>Pit routine &sect;72, symptom tables &sect;46, &sect;62, &sect;65 and &sect;73, and the cheat sheet in Appendix B.</p></div>
+ </div>
+ <p class="foot">Team 11745 &middot; Second edition, 25 December 2026 &middot; Written for WPILib 2026.2.1 and Phoenix 6 26.3, with a separate part for 2027 and Systemcore</p>
 </div>
-<div class="box"><b>How to use this document.</b> Part A is the architecture: read it once, fully, before kickoff. Parts B&ndash;D are the
-cookbook you open while coding: find the mechanism or the action you need, copy the pattern. Part E is about making the robot
-reliable at events. The appendices are complete templates and a one-page cheat sheet to print and keep in the pit.</div>
-<div class="box good"><b>The short answer to "what is the best way?"</b>
+""".replace("&sect;", "§"))
+A(render("00-finder.md"))
+A("<h1>Contents</h1><!--CONTENTS-->")
+A("""
+<h2>The short answer</h2>
+<div class="box good"><b>What is the best way to write a robot?</b>
 <ol>
 <li>Every mechanism is a <b>subsystem</b> that exposes small <b>command factories</b> (<code>moveTo</code>, <code>spinUp</code>, <code>run</code>) and <b>Triggers</b> (<code>atTarget</code>, <code>hasPiece</code>).</li>
 <li>Robot-level actions (intake, shoot, score, stow, climb) are built in <b>one coordinator class</b> (the Superstructure) by <b>composing</b> those small commands, with all setpoints and safety rules in one place.</li>
 <li>Buttons, autos and automatic sensor triggers only <b>choose</b> which of those actions to run. The <b>same</b> commands are used in teleop and auto.</li>
 <li>Closed-loop control runs <b>on the motor controller</b>; the code sets targets and waits on conditions. Nothing blocks, everything overlaps where it is safe.</li>
+<li>There is <b>one robot pose</b>. Wheels and gyro keep it smooth, AprilTags keep it true, and aiming, alignment and autos all read it.</li>
+<li>Numbers are <b>measured</b>, in a fixed order, and written in the code with the event where they were found.</li>
 </ol>
 This works for every game theme: shooting, pick-and-place, climbing, or a mix. Only the poses and the action list change.</div>
-<h2>Contents</h2>
-<ol class="toc">
-<li>Part A &mdash; Architecture</li>
-<li>&nbsp;1. The rules (memorize these)</li>
-<li>&nbsp;2. The four layers</li>
-<li>&nbsp;3. Is the Superstructure the only way?</li>
-<li>&nbsp;4. Project layout</li>
-<li>Part B &mdash; Building blocks</li>
-<li>&nbsp;5. Subsystems</li>
-<li>&nbsp;6. Mechanism cookbook</li>
-<li>&nbsp;7. Triggers and robot state</li>
-<li>&nbsp;8. Command composition reference</li>
-<li>&nbsp;9. The Superstructure in depth</li>
-<li>Part C &mdash; Teleop</li>
-<li>10. Teleop principles</li>
-<li>11. Binding cookbook</li>
-<li>12. Drive features</li>
-<li>13. Making sequences fast</li>
-<li>14. Shooting-game playbook</li>
-<li>15. Pick-and-place playbook</li>
-<li>16. Intake, endgame, defense, overrides</li>
-<li>17. Controller layouts</li>
-<li>Part D &mdash; Autonomous</li>
-<li>18. Auto architecture</li>
-<li>19. PathPlanner patterns</li>
-<li>20. Choreo patterns</li>
-<li>21. Auto recipes</li>
-<li>Part E &mdash; Reliability</li>
-<li>22. Logging and debugging</li>
-<li>23. Simulation and testing</li>
-<li>24. Performance and electrical</li>
-<li>25. Tuning workflow</li>
-<li>26. Git and competition workflow</li>
-<li>27. Common mistakes</li>
-<li>28. What else to learn</li>
-<li>29. Season timeline</li>
-<li>Appendix A &mdash; Full templates</li>
-<li>Appendix B &mdash; Cheat sheet</li>
-<li>Appendix C &mdash; What exists in our code</li>
-</ol>
 """)
 
 # ---------------- PART A ----------------
@@ -177,11 +130,11 @@ A("""
 <p>Why this matters in the season: when the mechanical team changes the arm, you change one subsystem. When strategy wants a new
 scoring height, you add one enum line. When the driver wants a different button, you change one binding. Nothing else breaks.</p>
 
-<h1>3. Is the Superstructure the only way?</h1>
+<h2>3. Is the Superstructure the only way?</h2>
 <p>No. There are five common ways to write FRC robot code. All of them can win. They differ in how well they scale and how easy
 they are to debug.</p>
-<table>
-<tr><th>Style</th><th>How it looks</th><th>Good</th><th>Bad</th><th>Use when</th></tr>
+<table class="styles">
+<tr><th>Style</th><th style="width:26%">How it looks</th><th>Good</th><th>Bad</th><th>Use when</th></tr>
 <tr><td><b>A. Inline lambdas</b></td><td><code>new InstantCommand(() -&gt; arm.set(90))</code> in RobotContainer</td><td>Fast to write</td><td>No requirements by default, numbers copied everywhere, no safety, cannot chain</td><td>Quick tests only</td></tr>
 <tr><td><b>B. Command classes</b></td><td><code>class ScoreHigh extends Command</code> with initialize/execute/end</td><td>Familiar, explicit</td><td>Many files, logic split across classes, hard to compose, easy to forget isFinished/end</td><td>Very complex single behaviours (e.g. custom auto-align controller)</td></tr>
 <tr><td><b>C. Factories + composition</b></td><td><code>elevator.moveTo(25).alongWith(arm.moveTo(90))</code></td><td>WPILib recommended, short, requirements automatic</td><td>Without a coordinator, safety rules spread around RobotContainer</td><td>Robots with 1&ndash;2 independent mechanisms</td></tr>
@@ -281,7 +234,7 @@ public final Trigger atTarget = new Trigger(this::isAtTarget).debounce(0.04);
 <li>Each subsystem gets an <code>Alert</code> for "motor disconnected" (<code>motor.isConnected()</code>).</li>
 </ul>
 
-<h2 style="font-size:17pt;color:#0d47a1;border-bottom:2px solid #0d47a1">6. Mechanism cookbook (any game)</h2>
+<h2>6. Mechanism cookbook (any game)</h2>
 <p>Every FRC mechanism is one of five types. Learn these five and you can write any robot.</p>
 <table>
 <tr><th>Type</th><th>Examples</th><th>Phoenix control</th><th>Factories</th><th>Triggers</th><th>Default command</th></tr>
@@ -379,7 +332,7 @@ public Command manual(DoubleSupplier stick) {                  // stick -1..1
 """) + """
 <p>Moving the <i>target</i> (not raw voltage) keeps gravity compensation and soft limits active, and the mechanism holds when you let go.</p>
 
-<h1>7. Triggers and robot state</h1>
+<h2>7. Triggers and robot state</h2>
 <p>A <code>Trigger</code> is a boolean the scheduler watches. Buttons are Triggers, but so are sensors and robot conditions.
 Building the robot around Triggers is what makes automatic, fast behaviour easy.</p>
 <h3>7.1 Where Triggers live</h3>
@@ -410,12 +363,12 @@ use two sensors or a color/distance check, and let the operator override.</p>
 <h3>7.3 RobotState: field-aware values</h3>
 <ul>
 <li>Current pose (from the drivetrain's pose estimator with vision fused).</li>
-<li>Distance and angle to the active target, in your alliance's coordinates: <code>distanceToGoal()</code>, <code>angleToGoal()</code>.</li>
+<li>Distance and field angle to your alliance's target, both in the normal blue-origin field coordinates: <code>distanceToGoal()</code>, <code>angleToGoal()</code>.</li>
 <li>Nearest scoring position (closest reef face, closest station): used for auto-align.</li>
 <li>Alliance helpers: flip blue-side poses for red (<code>FlippingUtil.flipFieldPose</code> from PathPlanner, or your own).</li>
 </ul>
 
-<h1>8. Command composition reference</h1>
+<h2>8. Command composition reference</h2>
 <table>
 <tr><th>Tool</th><th>What it does</th><th>Ends when</th><th>Typical use</th></tr>
 <tr><td><code>a.andThen(b)</code> / <code>sequence(a,b,..)</code></td><td>One after another</td><td>last ends</td><td>Place, then stow</td></tr>
@@ -480,7 +433,7 @@ either(placeAndStow(), stow(), atGoal);
 defer(() -> drivetrain.pathTo(robotState.nearestScoringPose()), Set.of(drivetrain));
 """) + """
 
-<h1>9. The Superstructure in depth</h1>
+<h2>9. The Superstructure in depth</h2>
 <h3>9.1 Responsibilities</h3>
 <ul>
 <li>All poses (enum of heights/angles per mechanism).</li>
@@ -612,7 +565,7 @@ operator.start().and(operator.rightBumper()).debounce(0.5).and(superstructure.en
     .onTrue(superstructure.climb().withInterruptBehavior(InterruptionBehavior.kCancelIncoming));
 """) + """
 
-<h1>12. Drive features</h1>
+<h2>12. Drive features</h2>
 <h3>12.1 Slow mode with a real speed (not a multiplier of a multiplier)</h3>
 """ + C("""
 drivetrain.setDefaultCommand(drivetrain.applyRequest(() -> {
@@ -628,6 +581,7 @@ drivetrain.setDefaultCommand(drivetrain.applyRequest(() -> {
 <h3>12.2 Aim while driving (shooting games, facing a target)</h3>
 """ + C("""
 private final SwerveRequest.FieldCentricFacingAngle aimDrive = new SwerveRequest.FieldCentricFacingAngle()
+    .withTargetDirectionPerspective(TargetDirectionPerspectiveValue.BlueAlliance)  // heading is a FIELD angle (59.1)
     .withHeadingPID(6.0, 0, 0)                       // tune: radians of error -> rad/s
     .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
 
@@ -638,7 +592,7 @@ public Command driveWhileAiming(DoubleSupplier x, DoubleSupplier y, Supplier<Rot
 }
 // driver.rightBumper().whileTrue(driveWhileAiming(..., robotState::angleToGoal));
 """) + """
-<p>The driver still translates freely; the robot keeps pointing at the target. Release, and the default drive returns. The same request with a fixed angle gives "snap to 0/90/180/270" buttons.</p>
+<p>The driver still translates freely; the robot keeps pointing at the target. Release, and the default drive returns. A second request without the target-perspective line gives "snap to 0/90/180/270" buttons, measured from the driver's view.</p>
 <h3>12.3 Auto-align to a scoring position</h3>
 """ + C("""
 public Command alignTo(Supplier<Pose2d> target) {
@@ -663,7 +617,7 @@ public Command alignTo(Supplier<Pose2d> target) {
 <li>Rate limiting the stick (<code>SlewRateLimiter</code>) if the robot tips when tall; better: limit only when the elevator is up.</li>
 </ul>
 
-<h1>13. Making sequences fast</h1>
+<h2>13. Making sequences fast</h2>
 """ + timeline_svg + """
 <table>
 <tr><th>Technique</th><th>How</th><th>Gain</th></tr>
@@ -682,7 +636,7 @@ public Command alignTo(Supplier<Pose2d> target) {
 """)
 
 A("""
-<h1>14. Shooting-game playbook</h1>
+<h2>14. Shooting-game playbook</h2>
 <p>Any game where you launch pieces at a target (notes, balls, cargo, fuel). Typical mechanisms: intake, indexer/feeder, shooter flywheel(s), hood or pivot, maybe a turret.</p>
 <h3>14.1 Robot actions</h3>
 <table>
@@ -747,7 +701,7 @@ Iterate twice (flight time depends on distance). Only attempt once stationary sh
 <li>Log: distance, target speed, actual speed, hood target/actual at the moment of every feed.</li>
 </ul>
 
-<h1>15. Pick-and-place playbook</h1>
+<h2>15. Pick-and-place playbook</h2>
 <p>Any game where you pick pieces up and place them at heights/positions (cones/cubes, coral/algae, hatches). Typical mechanisms: elevator, arm, wrist, gripper/end-effector, maybe a ground intake.</p>
 <h3>15.1 Robot actions</h3>
 <table>
@@ -798,7 +752,7 @@ driver.rightTrigger().onFalse(
 <li>Tune the placing motion for repeatability, then speed.</li>
 </ul>
 
-<h1>16. Intake, endgame, defense, overrides</h1>
+<h2>16. Intake, endgame, defense, overrides</h2>
 <h3>16.1 Intake patterns</h3>
 """ + C("""
 public Command intakeGround() {
@@ -837,7 +791,7 @@ public Command intakeGround() {
 <tr><td>Force shoot (ignore readyToShoot)</td><td>A Trigger that never becomes true</td></tr>
 </table>
 
-<h1>17. Controller layouts</h1>
+<h2>17. Controller layouts</h2>
 <p>Decide the layout with the drivers <b>before</b> coding, write it on a printed picture of the controller, and keep it stable during the season.</p>
 <h3>17.1 Shooting game</h3>
 <table>
@@ -901,7 +855,7 @@ private void registerNamedCommands() {
 </table>
 <p>Register all named commands <b>before</b> <code>AutoBuilder.buildAutoChooser()</code> and before any auto is loaded.</p>
 
-<h1>19. PathPlanner patterns</h1>
+<h2>19. PathPlanner patterns</h2>
 <h3>19.1 Blocks, markers, event triggers, zones</h3>
 <table>
 <tr><th>Tool</th><th>Behaviour</th><th>Use for</th></tr>
@@ -934,7 +888,7 @@ Command next = either(AutoBuilder.followPath(toScore), AutoBuilder.followPath(to
 <li>Re-check marker positions after making mechanisms faster or slower.</li>
 </ul>
 
-<h1>20. Choreo patterns (trigger-based autos)</h1>
+<h2>20. Choreo patterns (trigger-based autos)</h2>
 <p>ChoreoLib's <code>AutoFactory</code> builds autos as a set of Triggers on trajectories. It is the cleanest way to express "while driving
 this trajectory, at this event, do that" and to branch based on sensors. (The <code>choreoLib</code> branch already uses ChoreoLib.)</p>
 """ + C("""
@@ -969,7 +923,7 @@ public AutoRoutine twoPiece() {
 <li>Choose <b>one</b> auto system per season if you can. Both are fine; mixing doubles the maintenance.</li>
 </ul>
 
-<h1>21. Auto recipes</h1>
+<h2>21. Auto recipes</h2>
 <h3>21.1 Fast multi-piece structure</h3>
 <ol>
 <li><b>Preload:</b> superstructure moves / shooter spins up during the first path (marker at 0 s). Score the moment you arrive (blocking score with timeout).</li>
@@ -994,6 +948,7 @@ public AutoRoutine twoPiece() {
 A('<h1 class="part">Part E &mdash; Reliability</h1>')
 A("""
 <h2>22. Logging and debugging</h2>
+<p class="small">Full guide with layouts and diagnosis: §66 to §69.</p>
 <table>
 <tr><th>Tool</th><th>What for</th></tr>
 <tr><td><b>Hoot logs</b> (Phoenix <code>SignalLogger</code>)</td><td>Every TalonFX/Pigeon/CANcoder signal at high rate. Best for tuning and motor issues. View in Phoenix Tuner / AdvantageScope.</td></tr>
@@ -1020,6 +975,7 @@ private final Alert disconnected = new Alert("Arm motor disconnected", Alert.Ale
 <p><b>Debug method:</b> reproduce, open the log, look at (1) which command was running (2) target vs actual (3) voltage/current (4) battery. 90% of "the code is broken" are a wrong command interrupting another, a sensor, or a brownout.</p>
 
 <h2>23. Simulation and testing</h2>
+<p class="small">Working code and the tests to write: §70 and §71.</p>
 <ul>
 <li><b>Run the robot in simulation</b> (WPILib "Simulate Robot Code"): bindings, sequences, autos, dashboards can all be checked before the robot exists. Phoenix 6 motors work in sim; add simple physics (<code>ElevatorSim</code>, <code>SingleJointedArmSim</code>, <code>FlywheelSim</code>) to see motion.</li>
 <li><b>Mechanism2d</b> on the dashboard shows the elevator and arm moving: perfect for checking the Superstructure order.</li>
@@ -1028,6 +984,7 @@ private final Alert disconnected = new Alert("Arm motor disconnected", Alert.Ale
 </ul>
 
 <h2>24. Performance and electrical</h2>
+<p class="small">More: CAN §33, current limits §42, event routine §72.</p>
 <table>
 <tr><th>Topic</th><th>Rule</th></tr>
 <tr><td>Loop time</td><td>Keep robot loop &lt; 20 ms. "Loop overrun" warnings mean something is slow: no blocking CAN config calls in periodic, no heavy allocations, no printing every loop.</td></tr>
@@ -1040,6 +997,7 @@ private final Alert disconnected = new Alert("Arm motor disconnected", Alert.Ale
 </table>
 
 <h2>25. Tuning workflow (every mechanism)</h2>
+<p class="small">Short version. Step by step with numbers for each mechanism: Part G, from §35.</p>
 <ol>
 <li>Mechanical check: free motion, no binding, correct direction, gear ratio in code.</li>
 <li>Units: <code>SensorToMechanismRatio</code> so positions are in real units (rotations of the mechanism, degrees, metres).</li>
@@ -1048,7 +1006,7 @@ private final Alert disconnected = new Alert("Arm motor disconnected", Alert.Ale
 <li>Feedback: kP up until slight overshoot, back off; add kD to damp; kI = 0.</li>
 <li>Profile: cruise velocity and acceleration to ~90% of measured max, then jerk for smoothness.</li>
 <li>Tolerances and at-target checks.</li>
-<li>Copy values into code, commit with a message like "arm tuned (kP 60 kD 0.8) at event X".</li>
+<li>Copy values into code, commit with a message like "arm tuned (kP, kD, date, event)".</li>
 </ol>
 
 <h2>25b. Live tuning dashboards (team standard)</h2>
@@ -1076,7 +1034,7 @@ private final Alert disconnected = new Alert("Arm motor disconnected", Alert.Ale
 <tr><td>Mechanisms zeroed / stowed</td><td>Controllers in correct ports (DS USB order)</td><td>Cameras connected (dashboard alerts empty)</td></tr>
 </table>
 
-<h1>27. Common mistakes (and the fix)</h1>
+<h2>27. Common mistakes (and the fix)</h2>
 <table>
 <tr><th>Mistake</th><th>Symptom</th><th>Fix</th></tr>
 <tr><td>Command without requirements</td><td>Two buttons fight, mechanisms jump</td><td>Use subsystem factories (<code>runOnce</code> inside the subsystem)</td></tr>
@@ -1095,7 +1053,7 @@ private final Alert disconnected = new Alert("Arm motor disconnected", Alert.Ale
 <tr><td>Changing code at events without testing</td><td>Broken robot next match</td><td>Small changes, test on the practice field, tag deploys</td></tr>
 </table>
 
-<h1>28. What else you should know</h1>
+<h2>28. What else you should know</h2>
 <table>
 <tr><th>Topic</th><th>Why it matters</th><th>Level</th></tr>
 <tr><td>Java: lambdas, method references, <code>Supplier</code>/<code>BooleanSupplier</code>/<code>DoubleSupplier</code>, enums, switch expressions, records</td><td>The command-based API is built on them</td><td>Must</td></tr>
@@ -1115,7 +1073,7 @@ private final Alert disconnected = new Alert("Arm motor disconnected", Alert.Ale
 </table>
 <p class="small">Study a few open-source robots from strong teams after each season (look for their Superstructure / RobotContainer and how they name commands). Compare their patterns with this document.</p>
 
-<h1>29. Season timeline (software)</h1>
+<h2>29. Season timeline (software)</h2>
 <table>
 <tr><th>When</th><th>Software work</th></tr>
 <tr><td>Before kickoff</td><td>This architecture in a template project: drivetrain tuned, vision working, logging, Superstructure skeleton, empty subsystem templates, auto system chosen. Drivers practise on last year's robot.</td></tr>
@@ -1127,6 +1085,11 @@ private final Alert disconnected = new Alert("Arm motor disconnected", Alert.Ale
 <tr><td>Between events</td><td>Review logs of every match, fix the top 3 problems, improve autos, re-tune. Tag again.</td></tr>
 </table>
 """)
+
+# ---------------- PARTS F to O (Markdown) ----------------
+for chapter in ("10-setup.md", "20-tuning.md", "30-swerve.md", "40-vision.md", "50-autos.md",
+                "60-tools.md", "70-reliability.md", "80-2027.md", "90-audit.md"):
+    A(render(chapter))
 
 # ---------------- APPENDIX ----------------
 A('<h1 class="part">Appendix A &mdash; Full templates</h1>')
@@ -1315,7 +1278,7 @@ A("""
 <code>waitSeconds</code> where a sensor exists &middot; every auto step has a timeout &middot; tuning mode off for events &middot; tested on the robot.</div>
 """)
 
-A('<h1>Appendix C &mdash; What exists in the 11745 code (keep updated)</h1>')
+A('<h1>Appendix C &mdash; What exists in our code (keep updated)</h1>')
 A("""
 <div class="box rule"><b>Rule for every session (human or Claude):</b> when you add something reusable to the robot code, add the pattern
 and lessons to this playbook (generator: <code>docs/playbook/make_playbook.py</code>, build steps in <code>docs/playbook/README.md</code>)
@@ -1331,14 +1294,30 @@ and push the updated PDF to <b>main</b>.</div>
 <tr><td>Auto homes first, then proxies the chooser auto</td><td><code>RobotContainer.getAutonomousCommand</code></td><td>super_structure</td><td>6.3, 8.3b</td></tr>
 <tr><td>PathPlanner + Choreo interop, named commands, auto chooser</td><td><code>RobotContainer</code>, <code>deploy/pathplanner</code></td><td>main</td><td>18, 19</td></tr>
 <tr><td>Choreo AutoFactory autos</td><td>&mdash;</td><td>choreoLib</td><td>20</td></tr>
+<tr><td>PathPlanner + Choreo in one chooser, live path and target publishers</td><td><code>swerve_mk5n</code>: <code>RobotContainer</code>, <code>AutoRoutines</code></td><td>pp_choreo</td><td>§64, §65</td></tr>
+<tr><td>Test that every auto file loads</td><td><code>swerve_mk5n</code>: <code>AutoFilesTest</code></td><td>pp_choreo, vision_application</td><td>§65, §71</td></tr>
+<tr><td>Limelight localisation (MegaTag1 disabled, MegaTag2 enabled)</td><td><code>swerve_mk5n</code>: <code>subsystems/Vision.java</code></td><td>vision_application</td><td>§57</td></tr>
+<tr><td>Shot calculator (hood by distance), latched shoot command</td><td><code>swerve_mk5n</code>: <code>ShotCalculator</code>, <code>VisionShootCommand</code></td><td>vision_application</td><td>§61</td></tr>
+<tr><td>Robot health page (current, heat, CAN, missing devices)</td><td><code>swerve_mk5n</code>, <code>photon_vision_v1</code>: <code>RobotHealth</code></td><td>vision_application, jetson_vision</td><td>§72</td></tr>
+<tr><td>PhotonVision localisation (multi-tag, trig solve, status, snap)</td><td><code>photon_vision_v1</code>: <code>subsystems/Vision.java</code></td><td>jetson_vision</td><td>§55, §56</td></tr>
+<tr><td>Gyro-steered aim without a pose; turn step test</td><td><code>photon_vision_v1</code>: <code>AimAndRangeCommand</code>, <code>TurnStepTestCommand</code></td><td>main, jetson_vision</td><td>§50, §59.3</td></tr>
+<tr><td>Stick shaping, slew limiting, traced named commands</td><td><code>FRC_Training_sujal</code>: <code>RobotContainer</code></td><td>main</td><td>§49</td></tr>
+<tr><td>Test bench for any mechanism, Git data in logs</td><td><code>FRC_Training_sujal</code>: <code>testbench/</code></td><td>prototype_testing</td><td>§45, §66</td></tr>
+<tr><td>Motor QC in 12 steps</td><td><code>FRC_Training_sujal</code>: <code>motorvalidation/</code></td><td>motor_validation</td><td>§45</td></tr>
+<tr><td>2027 motor simulation on Commands v2</td><td><code>alpha_testing_2027</code>: <code>subsystems/Motor.java</code></td><td>motor_sim</td><td>§70, §74</td></tr>
 </table>
 <h3>Change log</h3>
-<table>
+<table class="log">
 <tr><th>Date</th><th>Change</th></tr>
 <tr><td>2026-12-24</td><td>First edition.</td></tr>
 <tr><td>2026-12-25</td><td>Added team hard-stop homing (6.3), WPILib pitfalls (8.3b), Superstructure reliability (9.7), live tuning dashboards + Elastic JSON rule (25b), VS Code stale-tab rule (26), this appendix.</td></tr>
+<tr><td>2026-12-25</td><td>Second edition, covering all five repositories. New: Find your task, Parts F to O (setup, control and tuning, swerve, vision and pose estimation, auto setup, AdvantageScope and Elastic, simulation and tests, events and troubleshooting, 2027, code audit), diagrams, clickable contents with page numbers. Parts B, D, E and Appendix A and B are otherwise unchanged.</td></tr>
 </table>
 """)
 A("</body></html>")
-open(sys.argv[1], "w").write("\n".join(out))
-print("written", sys.argv[1])
+
+page, toc = number_headings("\n".join(out))
+pages = json.loads(Path(sys.argv[2]).read_text()) if len(sys.argv) > 2 else {}
+page = page.replace("<!--CONTENTS-->", contents(toc, pages))
+Path(sys.argv[1]).write_text(page, encoding="utf-8")
+print(f"written {sys.argv[1]}: {len(toc)} headings")
